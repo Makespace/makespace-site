@@ -306,10 +306,21 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
   nowhere. "Post something" has a plain-text heading because no section page sits behind it;
   "Resources" links to a `resources` section that does not exist, so its `href` renders empty —
   `site.GetPage` returns nil there and Hugo tolerates it silently.
-- **The footer is three columns** (`_partials/footer.html`): the page's provenance, the logo, and
-  the Resources links. The logo stands where the words "Makespace." used to, and is deliberately
-  *not* a link — the masthead logo already goes home, and two links to the same place put two
-  identical entries in a screen reader's links list.
+- **The footer is four columns** (`_partials/footer.html`): the page's provenance, the logo, the
+  Resources links, and Makespace's contact details. The logo stands where the words "Makespace."
+  used to, and is deliberately *not* a link — the masthead logo already goes home, and two links to
+  the same place put two identical entries in a screen reader's links list. The columns are
+  `repeat(auto-fit, minmax(12rem, max-content))`, so the row reflows to three or two across as the
+  window narrows rather than holding four and then dropping straight to one.
+- **Contact details come from `data/contact.toml`**, sourced from
+  <https://web.makespace.org/contact-us/>, which is the page members are pointed at and therefore
+  the one to trust if the two disagree. Two things about the markup are load-bearing. The block is
+  an `<address>` element, which is specifically for the contact details of a document or its nearest
+  article — not a general-purpose element for postal addresses — and browsers italicise it by
+  default, which `main.css` undoes. And the telephone link **needs `| safeURL`**: Go's html/template
+  trusts only http, https and mailto in an `href` and silently rewrites anything else to
+  `#ZgotmplZ`, so a `tel:` link is dead without it. At 320px the contact column needs 257px of the
+  290px available — the tightest thing in the footer, and a longer email address would overflow it.
 - **Resources appear twice, in the sidebar and in the footer**, so they are reachable from the
   bottom of a long page without scrolling back up. Both read `data/resources.toml`; add a link
   there rather than to either template, because a URL written out twice eventually differs in the
@@ -347,21 +358,31 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
 - `layouts/_markup/render-link.html` adds `rel="external"` to any absolute link in markdown.
 - Elements needing JavaScript get `class="needs-js"`; `_partials/head.html` hides them via a
   `<noscript>` style block. The only current user is the Web Share button in `makes/single.html`.
-- **CSS is four files under `themes/makespace/assets/css/`**, `@import`ed by `main.css` in this
+- **CSS is five files under `themes/makespace/assets/css/`**, `@import`ed by `main.css` in this
   order and bundled into one stylesheet by **`css.Build`** in `_partials/head/css.html`:
 
   | File | Edit it? | What it is |
   |---|---|---|
   | `ds.tokens.css` | **no** | the ds token layer, a byte-for-byte copy |
-  | `ds.body.css` | **no** | the ds components, a byte-for-byte copy |
   | `site.tokens.css` | yes | **every Makespace value**, written back into ds at the bottom |
+  | `ds.elements.css` | **no** | ds's defaults for bare HTML, a byte-for-byte copy |
+  | `ds.body.css` | **no** | the ds components, a byte-for-byte copy |
   | `main.css` | yes | the site's own rules, last so it can override without specificity |
+
+  **`ds.elements.css` must load before `ds.body.css`,** and the reason is not obvious: element
+  selectors normally lose to class selectors, so the layers rarely compete — but every link-bearing
+  component (`ds-button`, `ds-footer__link` and a dozen more) defines `:link`/`:visited`, which ties
+  exactly with `a:link` from the element layer. Ties break on source order, so the wrong way round
+  `<a class="ds-button">` comes out link-coloured. The two files play opposite roles: `ds.body.css`
+  is entirely class-scoped and styles nothing until markup opts in, while `ds.elements.css` restyles
+  bare HTML everywhere at once — which is how this site gets ds typography, links and form controls
+  without a class on every element. Drop that one `@import` and the markup keeps working, unstyled.
 
   **Both `ds.*` files are pristine ports and neither is edited — the theming direction runs the
   other way.** `site.tokens.css` declares the site's own `--color-*` names and then assigns them
   onto the ds tokens (`--ds-brand-colour: var(--color-accent)`), which works because ds reads every
   colour through `var()` at runtime and this file loads after `ds.tokens.css`. The point is that
-  regenerating ds is then a swap of two files with nothing of ours to re-apply, and there is exactly
+  regenerating ds is then a swap of the three `ds.*` files with nothing of ours to re-apply, and there is exactly
   one place a colour is decided. The trap is that a `--color-*` name must hold a literal: point one
   back at the ds token that already points at it and the pair is a reference cycle, which CSS
   resolves by discarding both, so text silently falls back to browser-default black.

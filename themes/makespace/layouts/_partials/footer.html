@@ -1,6 +1,6 @@
 {{- /*
-  The site footer, in three columns: where this page came from, the logo, and
-  the links that are useful from anywhere.
+  The site footer, in four columns: where this page came from, the logo, the
+  links that are useful from anywhere, and how to reach Makespace.
 
       {{ partial "footer.html" . }}
 
@@ -46,4 +46,34 @@
       {{- end }}
     </ul>
   </nav>
+
+  {{- /* `address` is the element for exactly this and nothing else: the contact
+         details of the page's nearest article or of the document. It is not a
+         general-purpose element for postal addresses, so it would be wrong on a
+         page that merely mentioned one. Browsers italicise it by default, which
+         the stylesheet undoes. */}}
+  {{- with hugo.Data.contact }}
+  <div class="footer-contact">
+    <h2>Contact</h2>
+    <address>
+      {{ .name }}<br>
+      {{- range .address }}
+      {{ . }}<br>
+      {{- end }}
+    </address>
+    <ul>
+      {{- range .emails }}
+      {{- /* The purpose is what someone is scanning for, so it leads; the
+             address itself is the link, because a bare mailto: on the word
+             "email" tells a screen-reader user nothing about where it goes. */}}
+      <li>{{ .purpose }}: <a href="mailto:{{ .address }}">{{ .address }}</a></li>
+      {{- end }}
+      {{- /* `safeURL` is required, not decoration: Go's html/template trusts
+             only http, https and mailto in an href, and rewrites anything else
+             to the marker #ZgotmplZ. A tel: link is silently dead without
+             this. The value is ours, from a data file, not user input. */}}
+      <li><a href="{{ .telephoneURI | safeURL }}">{{ .telephone }}</a></li>
+    </ul>
+  </div>
+  {{- end }}
 </div>

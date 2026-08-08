@@ -1,0 +1,23 @@
+# Makespace's contact details, shown in the footer. Taken from
+# https://web.makespace.org/contact-us/ — if the two ever disagree, that page is
+# the one members are told to trust, so correct this file rather than the other
+# way round.
+#
+# The address is a list of lines rather than one string with commas, because the
+# footer prints it as an address block, one line each, and a postal address is
+# not a sentence.
+
+name = "Makespace Ltd"
+address = ["16 Mill Lane", "Cambridge", "CB2 1RX"]
+
+# Dialled as +441223324379; written the way somebody in Cambridge would say it.
+telephone = "01223 324379"
+telephoneURI = "tel:+441223324379"
+
+[[emails]]
+address = "membership@makespace.org"
+purpose = "Membership"
+
+[[emails]]
+address = "management@makespace.org"
+purpose = "Everything else"

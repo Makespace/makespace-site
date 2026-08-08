@@ -25,30 +25,44 @@
  * inventing a class — the templates use very few.
  */
 
-/* Four files, in cascade order, bundled into one by esbuild through css.Build
+/* Five files, in cascade order, bundled into one by esbuild through css.Build
    in _partials/head/css.html — so the page still links a single stylesheet and
    no browser makes a second request for any of them.
 
-     ds.tokens.css    the ds token layer, with the Makespace brand edited in.
-                      Hand-edited; this is where a rebrand happens.
-     ds.body.css      the ds components. GENERATED — do not edit it. It is a
-                      byte-for-byte copy, so it can be replaced wholesale when
-                      ds is regenerated, and any change made here would be lost
-                      the first time that happens.
-     site.tokens.css  the few tokens ds has no equivalent for, plus aliases
-                      pointing this site's older names at ds's.
-     (this file)      the site's own rules.
+     ds.tokens.css    the ds token layer. A byte-for-byte copy; not edited.
+     site.tokens.css  every Makespace value, written back over the ds tokens
+                      above. This is the file to edit.
+     ds.elements.css  ds's defaults for bare HTML — headings, links, lists,
+                      tables, form controls. A copy; not edited.
+     ds.body.css      the ds components. A copy; not edited.
+     (this file)      the site's own rules, last so it can override a component
+                      without having to out-specify it.
 
-   Order is load-bearing in one direction only: ds.tokens.css must precede
-   ds.body.css, since the components read those variables. This file comes last
-   so it can override a component without raising specificity.
+   The three ds.* files are copies of ~/scratch/2026-07-08-gds and are never
+   edited, so regenerating ds is a file swap with nothing of ours to re-apply.
+   All the theming is in site.tokens.css, which works because ds reads every
+   colour through var() at runtime.
 
-   Note ds.body.css is entirely class-scoped — every selector in it contains a
-   .ds- class — so it styles nothing until markup opts in. Adding it changed no
-   existing page, and the migration to ds markup can go a template at a time. */
+   Order is load-bearing twice over, and the second one is not obvious:
+
+   - ds.tokens.css must precede site.tokens.css, so the site's values win. The
+     token files' order relative to the rest does not matter: custom properties
+     are resolved where they are used, not where they are declared.
+   - ds.elements.css MUST precede ds.body.css. Element selectors normally lose
+     to class selectors, so the two layers rarely compete — but every
+     link-bearing component (ds-button, ds-footer__link and a dozen more)
+     defines :link and :visited, which ties exactly with a:link from the
+     element layer. Ties break on source order, so the wrong way round
+     <a class="ds-button"> comes out link-coloured.
+
+   ds.body.css is entirely class-scoped, so it styles nothing until markup opts
+   in. ds.elements.css is the opposite: it restyles bare HTML everywhere at
+   once, which is how this site gets ds typography without a class on every
+   element. Drop that one import and the markup keeps working, unstyled. */
 @import 'ds.tokens.css';
-@import 'ds.body.css';
 @import 'site.tokens.css';
+@import 'ds.elements.css';
+@import 'ds.body.css';
 
 * {
   box-sizing: border-box;
@@ -252,11 +266,11 @@ ul.byline > li:not(:first-child)::before {
 
 /* The footer ---------------------------------------------------------------*/
 
-/* Three columns: where the page came from, the logo, the resource links. They
-   are sized by their contents rather than in fractions — the provenance list is
-   the only one that would use a share of the window if it were given one, and it
-   is the one that least needs to. `start` so the three read from a common top
-   edge whatever their heights. */
+/* Four columns: where the page came from, the logo, the resource links, and how
+   to reach Makespace. `auto-fit` rather than four named columns so the row
+   reflows to two or three across as the window narrows, instead of holding four
+   until the breakpoint and then dropping to one. `align-items: start` so they
+   read from a common top edge whatever their heights. */
 .footer-columns {
   display: grid;
   gap: calc(var(--space) * 2);
@@ -266,9 +280,9 @@ ul.byline > li:not(:first-child)::before {
 /* Same breakpoint as the page's own two columns — see the note above. */
 @media (min-width: 769px) {
   .footer-columns {
-    grid-template-columns: minmax(0, auto) auto minmax(0, auto);
+    grid-template-columns: repeat(auto-fit, minmax(12rem, max-content));
     justify-content: start;
-    gap: calc(var(--space) * 4);
+    gap: calc(var(--space) * 3);
   }
 }
 
@@ -278,17 +292,26 @@ ul.byline > li:not(:first-child)::before {
   max-width: 100%;
 }
 
-.footer-resources h2 {
+.footer-resources h2,
+.footer-contact h2 {
   /* Reads as a label on the list, not as a heading in the page's outline: the
      footer is furniture, and its type should not compete with the article's. */
   margin: 0 0 calc(var(--space) / 2);
   font-size: 1rem;
 }
 
-.footer-resources ul {
+.footer-resources ul,
+.footer-contact ul {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+.footer-contact address {
+  /* Browsers italicise `address` by default, which is a nineteenth-century
+     letterhead convention and hard to read in a small size. */
+  font-style: normal;
+  margin-bottom: var(--space);
 }
 
 /* Where a page came from -------------------------------------------------- */

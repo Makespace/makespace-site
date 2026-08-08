@@ -44,7 +44,10 @@ Both read the same list from `data/resources.toml`; add a link there, not here.
       </ul>
     </details>
     <details open>
-      <summary><a href="{{ $resourcesSection.RelPermalink }}">Resources</a></summary>
+      {{/* Plain text unless the section exists. An empty href is not a link to
+           nowhere, it is a link to the current page — which reads as visited,
+           and sends anyone who follows it back where they already are. */}}
+      <summary>{{ with $resourcesSection }}<a href="{{ .RelPermalink }}">Resources</a>{{ else }}Resources{{ end }}</summary>
       <ul>
         {{ range hugo.Data.resources.links }}
           <li><a rel="external" href="{{ .url }}">{{ .title }}</a></li>
