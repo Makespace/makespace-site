@@ -1,0 +1,33 @@
+{{- /*
+One group of the sidebar navigation: a content section, with its pages listed
+beneath it.
+
+Its own partial because the groups are no longer in one run — Governance sits
+below "Post something" while the rest sit above it — and a second copy of this
+markup would be a second place for the current-page marker to be got wrong.
+
+Groups stand open, because a disclosure that hides three links is just a click
+in the way. A section may set `navCollapsed` in its front matter when its list
+is long enough for that to stop being true — Governance holds the whole of the
+old site — and it still opens when the reader is somewhere inside it, so the
+current page is never hidden behind a closed disclosure.
+
+@context {dict} . `section` the section page to render, `current` the page being
+                  rendered, which is what gets the is-current-anchor mark.
+
+@example: {{ partial "nav-section.html" (dict "section" $s "current" $page) }}
+*/}}
+{{- $current := .current }}
+{{- /* A section with no _index.md does not exist as far as Hugo is concerned,
+       so this skips it rather than rendering a heading that links nowhere. */}}
+{{- with .section }}
+  {{- $open := or (not .Params.navCollapsed) (eq $current.Section .Section) }}
+    <details{{ if $open }} open{{ end }}>
+      <summary><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></summary>
+      <ul>
+        {{ range .Pages }}
+          <li><a href="{{ .RelPermalink }}"{{ if eq $current.RelPermalink .RelPermalink }} class="is-current-anchor"{{ end }}>{{ .Title }}</a></li>
+        {{ end }}
+      </ul>
+    </details>
+{{- end }}

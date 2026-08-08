@@ -339,16 +339,22 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
 
 ## Theme structure worth knowing
 
-- `layouts/_partials/menu.html` does not use Hugo's menu system at all. It renders one group per
-  content section — **Makes**, **Photos**, **Writeups**, **Governance**, in that order, from a hardcoded
-  list, each open unless its `_index.md` sets `navCollapsed` —
-  then **Post something** (the three submission forms) and **Resources** (the members' app and the
-  Google Forms). Adding a section to the nav means adding it to that list *and* giving it an
-  `_index.md`: the group is wrapped in `with site.GetPage`, and a section with no `_index.md` does
-  not exist as far as Hugo is concerned, so it is skipped rather than rendering a heading that links
-  nowhere. "Post something" has a plain-text heading because no section page sits behind it;
-  "Resources" links to a `resources` section that does not exist, so its `href` renders empty —
-  `site.GetPage` returns nil there and Hugo tolerates it silently.
+- `layouts/_partials/menu.html` does not use Hugo's menu system at all. The order is
+  **Makes**, **Photos**, **Writeups**, then **Post something** (the three submission forms), then
+  **Governance**, then **Resources** (the members' app and the Google Forms) — sorted by how often a
+  group is wanted rather than by what kind of thing it holds, which is why Governance sits below the
+  forms instead of alongside the sections it is one of. The first three come from a hardcoded list;
+  Governance is a second, separate call, so adding a section means adding it to the list *and*
+  giving it an `_index.md`. A section with no `_index.md` does not exist as far as Hugo is
+  concerned, so it is skipped rather than rendering a heading that links nowhere.
+- A section group is `layouts/_partials/nav-section.html` — its own partial only because the groups
+  are no longer in one run, and a second copy of that markup would be a second place to get the
+  current-page marker wrong. Groups stand open unless the section's `_index.md` sets
+  `navCollapsed`, which only Governance does, and a collapsed group still opens when the reader is
+  inside it so the current page is never hidden behind a closed disclosure.
+- "Post something" has a plain-text heading because no section page sits behind it; "Resources"
+  links to a `resources` section that does not exist, so its `href` renders empty — `site.GetPage`
+  returns nil there and Hugo tolerates it silently.
 - **The footer is four columns** (`_partials/footer.html`): the page's provenance, the logo, the
   Resources links, and Makespace's contact details. The logo stands where the words "Makespace."
   used to, and is deliberately *not* a link — the masthead logo already goes home, and two links to
