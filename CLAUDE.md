@@ -276,11 +276,31 @@ been committed to `assets/`, taking the repo from 9.26 MiB to ~51 KiB.
 
 ## Content model
 
-One content section today, plus the standalone `content/submit.md`:
+The content sections, plus the standalone submission pages (`content/submit.md`,
+`content/add-photos.md`, `content/add-writeup.md`):
 
 - `content/makes/` — member projects. Uses `params.images` (photo filenames), `members` (list of
   member names) and `params.license`. Rendered by the section-specific `layouts/makes/single.html`;
   anything else falls through to `layouts/page.html`.
+- `content/policies/` — the agreements, rules and notices that govern how Makespace runs. Ordered by
+  `weight` rather than date, because the order of a policy list is a decision; the agreement and the
+  rules come first, the governance documents last. Rendered by `layouts/policies/single.html` and
+  `layouts/policies/section.html`.
+
+**`params.legacyUrl` means the old site is still authoritative.** Makespace's policies live on the
+old WordPress site at `web.makespace.org`, and are being moved across one at a time. Until a policy
+has moved, its page here carries `params.legacyUrl` pointing at the old page and says so in a notice
+above its own text; the body is a summary, not the policy. Moving one across is pasting the text in
+and **deleting the field** — the presence of the field is the only signal, so a page that has been
+moved but kept the field claims to be a pointer while carrying the real text. The section listing
+reads the same field to mark which policies have not moved yet.
+
+That the old site is a WordPress install is useful when moving one: `web.makespace.org` answers the
+REST API, so `curl 'https://web.makespace.org/wp-json/wp/v2/pages?per_page=100'` gives every page's
+slug, title and rendered HTML in one request, without crawling. Two of them cannot be read that way,
+because the page body is not where the content is — `/health-and-safety-policy/` is an empty page
+with a published Google Doc in an `<iframe>`, and `/risk-assessment/` is a single link to a Google
+Sheet. Both need somewhere for their content to actually go before the field can come off.
 
 `content/studies/` (case studies, front matter `author`) and `content/equipment/` (tools, front
 matter `category`, `location`, `status`) were **removed for now** — both the content and their nav
@@ -298,7 +318,7 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
 ## Theme structure worth knowing
 
 - `layouts/_partials/menu.html` does not use Hugo's menu system at all. It renders one group per
-  content section — **Makes**, **Photos**, **Writeups**, in that order, from a hardcoded list —
+  content section — **Makes**, **Photos**, **Writeups**, **Policies**, in that order, from a hardcoded list —
   then **Post something** (the three submission forms) and **Resources** (the members' app and the
   Google Forms). Adding a section to the nav means adding it to that list *and* giving it an
   `_index.md`: the group is wrapped in `with site.GetPage`, and a section with no `_index.md` does
