@@ -266,23 +266,43 @@ ul.byline > li:not(:first-child)::before {
 
 /* The footer ---------------------------------------------------------------*/
 
-/* Four columns: where the page came from, the logo, the resource links, and how
-   to reach Makespace. `auto-fit` rather than four named columns so the row
-   reflows to two or three across as the window narrows, instead of holding four
-   until the breakpoint and then dropping to one. `align-items: start` so they
-   read from a common top edge whatever their heights. */
+/* Five columns: where the page came from, the logo, the resource links, where
+   Makespace is, and how to reach it. Stacked here, laid in a row below.
+
+   Flex rather than the grid this used to be, and the reason is what happened
+   when the fifth column was added. `repeat(auto-fit, minmax(<length>, ...))`
+   decides how many columns to lay down from that fixed minimum, which knows
+   nothing about the content: five 12rem minima plus their gaps came to more
+   than `--width`, so the last column wrapped onto a second row — and sat under
+   a hand's depth of blank space, because the row above was as tall as the
+   provenance column beside it. Tune the minimum down until five fit and the
+   opposite failure appears: `management@makespace.org` is a single unbreakable
+   word 257px wide, and a track narrower than that overflows it. An auto-repeat
+   track may not be sized intrinsically — that is a rule of the grid spec, not
+   an oversight — so no value of that minimum satisfies both ends.
+
+   Flex items are sized from their content and wrap when the line is full, so
+   the question does not arise: a column is never narrower than its longest
+   word, and one is added or removed without a number here needing to change.
+   Do not add `min-width: 0` to the items; the automatic minimum size is
+   exactly the min-content floor being relied on. */
 .footer-columns {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: calc(var(--space) * 2);
-  align-items: start;
 }
 
-/* Same breakpoint as the page's own two columns — see the note above. */
+/* Same breakpoint as the page's own two columns — see the note above. The
+   gutter is narrower than the stacked gap because five columns of content plus
+   four gutters is a close-run thing inside `--width`: at a 2-gap the row is
+   about ten pixels over and the last column drops to a second line. */
 @media (min-width: 769px) {
   .footer-columns {
-    grid-template-columns: repeat(auto-fit, minmax(12rem, max-content));
-    justify-content: start;
-    gap: calc(var(--space) * 3);
+    flex-direction: row;
+    flex-wrap: wrap;
+    /* Read from a common top edge whatever their heights. */
+    align-items: start;
+    gap: calc(var(--space) * 1.5);
   }
 }
 
@@ -293,6 +313,7 @@ ul.byline > li:not(:first-child)::before {
 }
 
 .footer-resources h2,
+.footer-address h2,
 .footer-contact h2 {
   /* Reads as a label on the list, not as a heading in the page's outline: the
      footer is furniture, and its type should not compete with the article's. */
@@ -307,11 +328,17 @@ ul.byline > li:not(:first-child)::before {
   padding: 0;
 }
 
+.footer-address address,
 .footer-contact address {
   /* Browsers italicise `address` by default, which is a nineteenth-century
      letterhead convention and hard to read in a small size. */
   font-style: normal;
-  margin-bottom: var(--space);
+}
+
+.contact-purpose {
+  /* Keeps the column as narrow as the address it labels — see the footer
+     partial for why that width is worth the line. */
+  display: block;
 }
 
 /* Where a page came from -------------------------------------------------- */
@@ -321,6 +348,12 @@ ul.byline > li:not(:first-child)::before {
      so it only sets itself apart from the site's own footer text. */
   margin-bottom: var(--space);
   font-size: 0.9rem;
+  /* This column carries a commit subject, which is somebody else's prose and
+     can be any length at all — "Add policy pages, pointing at the old site
+     until their text moves" is a real one. Sized from its content it would take
+     the width of a whole sentence and push the columns beside it off the row,
+     so the width is capped here and the subject wraps instead. */
+  max-width: 16rem;
 }
 
 .pageinfo dt {

@@ -13,6 +13,14 @@ title = "Members' app"
 url = "https://app.makespace.org/"
 
 [[links]]
+# The events list rather than the group page: somebody following a link called
+# "events" wants to know what is on, not to be asked to join first. Lower-case
+# "makespace" is Meetup's own canonical spelling — /Makespace/ answers, but only
+# after a redirect.
+title = "Events on Meetup"
+url = "https://www.meetup.com/makespace/events/"
+
+[[links]]
 title = "Raise a trouble ticket"
 url = "https://docs.google.com/forms/d/e/1FAIpQLScz7JjZSpS_MpE5bII2uM5WkyXrmbD4KAeH4N_RpPIu-HOudQ/viewform?usp=pp_url"
 

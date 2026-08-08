@@ -1,6 +1,6 @@
 {{- /*
-  The site footer, in four columns: where this page came from, the logo, the
-  links that are useful from anywhere, and how to reach Makespace.
+  The site footer, in five columns: where this page came from, the logo, the
+  links that are useful from anywhere, where Makespace is, and how to reach it.
 
       {{ partial "footer.html" . }}
 
@@ -47,33 +47,60 @@
     </ul>
   </nav>
 
-  {{- /* `address` is the element for exactly this and nothing else: the contact
-         details of the page's nearest article or of the document. It is not a
-         general-purpose element for postal addresses, so it would be wrong on a
-         page that merely mentioned one. Browsers italicise it by default, which
-         the stylesheet undoes. */}}
+  {{- /* Two columns rather than one, because they answer different questions:
+         where Makespace is, and how to reach somebody there. Run together under
+         a single heading the postal address reads as the preamble to the email
+         addresses, which is exactly backwards — almost nobody writes a letter,
+         and the address is wanted for finding the door.
+
+         Both are `address`, the element for exactly this and nothing else: the
+         contact details of the page's nearest article or of the document. Two
+         of them in one footer is fine — the element may not nest, but nothing
+         stops a document having several — and the emails and telephone have as
+         good a claim to it as the postal lines do. It is not a general-purpose
+         element for postal addresses, so it would be wrong on a page that
+         merely mentioned one. Browsers italicise it by default, which the
+         stylesheet undoes. */}}
   {{- with hugo.Data.contact }}
+  <div class="footer-address">
+    <h2>Address</h2>
+    {{- /* The separator leads each line after the first rather than trailing
+           every line, so the block does not end on a break and leave the column
+           standing on an empty last line. */}}
+    <address>
+      {{ .name }}
+      {{- range .address }}<br>
+      {{ . }}
+      {{- end }}
+    </address>
+  </div>
+
   <div class="footer-contact">
     <h2>Contact</h2>
     <address>
-      {{ .name }}<br>
-      {{- range .address }}
-      {{ . }}<br>
-      {{- end }}
+      <ul>
+        {{- range .emails }}
+        {{- /* The purpose is what someone is scanning for, so it leads; the
+               address itself is the link, because a bare mailto: on the word
+               "email" tells a screen-reader user nothing about where it goes.
+
+               The purpose is its own line (see the stylesheet) rather than
+               running on before the address. An email address is one
+               unbreakable word — `management@makespace.org` is 257px — so a
+               line holding a label as well is half again as wide, and that
+               width is what the whole column costs the footer row. A span
+               rather than making the anchor a block: a block anchor's click
+               target is the full column width, and clicking a foot of empty
+               space should not open a mail client. */}}
+        <li><span class="contact-purpose">{{ .purpose }}:</span> <a href="mailto:{{ .address }}">{{ .address }}</a></li>
+        {{- end }}
+        {{- /* `safeURL` is required, not decoration: Go's html/template trusts
+               only http, https and mailto in an href, and rewrites anything else
+               to the marker #ZgotmplZ. A tel: link is silently dead without
+               this. The value is ours, from a data file, not user input. */}}
+        <li><a href="{{ .telephoneURI | safeURL }}">{{ .telephone }}</a></li>
+      </ul>
     </address>
-    <ul>
-      {{- range .emails }}
-      {{- /* The purpose is what someone is scanning for, so it leads; the
-             address itself is the link, because a bare mailto: on the word
-             "email" tells a screen-reader user nothing about where it goes. */}}
-      <li>{{ .purpose }}: <a href="mailto:{{ .address }}">{{ .address }}</a></li>
-      {{- end }}
-      {{- /* `safeURL` is required, not decoration: Go's html/template trusts
-             only http, https and mailto in an href, and rewrites anything else
-             to the marker #ZgotmplZ. A tel: link is silently dead without
-             this. The value is ours, from a data file, not user input. */}}
-      <li><a href="{{ .telephoneURI | safeURL }}">{{ .telephone }}</a></li>
-    </ul>
   </div>
   {{- end }}
 </div>
