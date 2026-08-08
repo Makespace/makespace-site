@@ -1,1 +1,49 @@
-<p>Makespace.
+{{- /*
+  The site footer, in three columns: where this page came from, the logo, and
+  the links that are useful from anywhere.
+
+      {{ partial "footer.html" . }}
+
+  @context {page} . The page whose provenance the first column describes.
+
+  The logo stands in for the wordmark that used to be here as the text
+  "Makespace." — the same identity, drawn rather than spelled. It is not a link:
+  the masthead logo already goes home, and two links to the same place on one
+  page give a screen reader's links list two identical entries.
+
+  Resources appear here as well as in the navigation, deliberately: they are the
+  links someone wants at the moment they have finished reading, and at the bottom
+  of a long page the sidebar copy is a scroll away. Both lists come from
+  `data/resources.toml`, so the two cannot drift; add a link there.
+*/ -}}
+{{- $logo := partial "logo.html" . }}
+{{- $resources := site.GetPage "section" "resources" }}
+<div class="footer-columns">
+  {{ partial "pageinfo.html" . }}
+
+  <div class="footer-logo">
+    <img src="{{ $logo.RelPermalink }}" width="{{ math.Div $logo.Width 2 }}" height="{{ math.Div $logo.Height 2 }}" alt="Makespace" decoding="async" loading="lazy">
+  </div>
+
+  {{- /* A `nav` needs a name to be worth being a landmark, and with the heading
+         inside it `aria-labelledby` names it from the same words the reader
+         sees. Not a `details` as it is in the sidebar: a disclosure is there to
+         collapse a long list of pages, and three links are not that. */}}
+  <nav class="footer-resources" aria-labelledby="footer-resources-heading">
+    <h2 id="footer-resources-heading">
+      {{- /* Plain text unless the section actually exists: an anchor with an
+             empty href is worse than no anchor. */ -}}
+      {{- with $resources }}<a href="{{ .RelPermalink }}">Resources</a>{{ else }}Resources{{ end -}}
+    </h2>
+    <ul>
+      {{- range hugo.Data.resources.links }}
+      <li><a rel="external" href="{{ .url }}">{{ .title }}</a></li>
+      {{- end }}
+      {{- with $resources }}
+        {{- range .Pages }}
+      <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+        {{- end }}
+      {{- end }}
+    </ul>
+  </nav>
+</div>

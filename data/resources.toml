@@ -1,0 +1,21 @@
+# The resource links, shown in two places: the Resources group in the sidebar
+# navigation and the Resources column in the footer. They live here rather than
+# in either template because a link written out twice is a link that will
+# eventually differ in the two places, and neither copy will look wrong.
+#
+# These are external tools rather than pages of this site, which is why they are
+# a list here instead of a content section. Anything that does become a page in
+# `content/resources/` is rendered after these by both templates, without
+# needing an entry here.
+
+[[links]]
+title = "Members' app"
+url = "https://app.makespace.org/"
+
+[[links]]
+title = "Raise a trouble ticket"
+url = "https://docs.google.com/forms/d/e/1FAIpQLScz7JjZSpS_MpE5bII2uM5WkyXrmbD4KAeH4N_RpPIu-HOudQ/viewform?usp=pp_url"
+
+[[links]]
+title = "Report an incident or injury"
+url = "https://docs.google.com/forms/d/e/1FAIpQLSeXnBIYXfBZzLjdmRYb3W3K3F-Fx9iocXMJtf12hIIxxAxypw/viewform?usp=pp_url"

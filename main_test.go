@@ -14,7 +14,7 @@ func testSite() fstest.MapFS {
 		"404.html":         {Data: []byte("<h1>Not found</h1>")},
 		"makes/index.html": {Data: []byte("<h1>Makes</h1>")},
 		"logo.webp":        {Data: []byte("not really a webp")},
-		"css/main.min.45cbc8de152c997753d391dc4cd7a30fa6e2009f44637e8aa0cf2886226cb9d6.css": {Data: []byte("body{}")},
+		"css/main.45cbc8de152c997753d391dc4cd7a30fa6e2009f44637e8aa0cf2886226cb9d6.css": {Data: []byte("body{}")},
 		"8748039701_hu_a5d8507211c6a467.jpg":                                                {Data: []byte("not really a jpeg")},
 	}
 }
@@ -75,7 +75,7 @@ func TestCacheControl(t *testing.T) {
 	for _, tc := range []struct{ path, want string }{
 		{"/", "no-cache"},
 		{"/makes/", "no-cache"},
-		{"/css/main.min.45cbc8de152c997753d391dc4cd7a30fa6e2009f44637e8aa0cf2886226cb9d6.css", "public, max-age=31536000, immutable"},
+		{"/css/main.45cbc8de152c997753d391dc4cd7a30fa6e2009f44637e8aa0cf2886226cb9d6.css", "public, max-age=31536000, immutable"},
 		{"/8748039701_hu_a5d8507211c6a467.jpg", "public, max-age=31536000, immutable"},
 		{"/logo.webp", "public, max-age=3600"},
 	} {

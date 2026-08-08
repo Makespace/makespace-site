@@ -1,23 +1,12 @@
 {{- /*
-  The logo is fetched from github.com/Makespace/Branding rather than copied into
-  this repository, so there is one canonical copy of it.
+  The masthead: the logo, and nothing else. The navigation is a sibling of
+  `main` in `baseof.html` rather than a child of this, because it belongs beside
+  the page rather than in the band across the top.
 
-  Unlike a photo, a missing logo fails the build: the site's own identity is not
-  something to degrade quietly past review.
-
-  It is 2000x1413, so the width and height attributes come from the resized
-  resource rather than being written by hand — hardcoding a square would squash
-  it. Resized to twice the display size, for the sake of dense screens.
+  The logo comes from `logo.html`, which the footer uses too. Here it is
+  flattened to a white silhouette by `header img` in the stylesheet, because the
+  band behind it is the accent colour and the logo's own orange would vanish
+  into it; in the footer it keeps its colours.
 */ -}}
-{{- $logo := false }}
-{{- with try (resources.GetRemote site.Params.logoURL) }}
-  {{- with .Err }}
-    {{- errorf "fetching the logo from %s: %s" site.Params.logoURL . }}
-  {{- else with .Value }}
-    {{- $logo = .Resize "150x webp" }}
-  {{- else }}
-    {{- errorf "no logo at %s" site.Params.logoURL }}
-  {{- end }}
-{{- end }}
+{{- $logo := partial "logo.html" . }}
 <a href="{{ site.Home.RelPermalink }}" rel="home" aria-current="page"><img src="{{ $logo.RelPermalink }}" width="{{ math.Div $logo.Width 2 }}" height="{{ math.Div $logo.Height 2 }}" alt="Makespace" decoding="async"></a>
-{{ partial "menu.html" . }}

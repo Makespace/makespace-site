@@ -1,0 +1,35 @@
+{{- /*
+  Fetches the Makespace logo and returns it as a resized resource, so that the
+  masthead and the footer share one fetch, one size and one set of failure
+  rules rather than each keeping its own copy of them.
+
+      {{ $logo := partial "logo.html" . }}
+      <img src="{{ $logo.RelPermalink }}" width="{{ math.Div $logo.Width 2 }}" …>
+
+  @context {page} . Unused, but passed so callers do not have to think about it.
+  @return {resource} The logo, resized to 150px wide as webp.
+
+  The logo lives in github.com/Makespace/Branding rather than in this
+  repository, so there is one canonical copy of it. Unlike a photo, a logo that
+  cannot be fetched fails the build: the site's own identity is not something to
+  degrade quietly past review.
+
+  It is 2000x1413 — not square — so callers must take width and height from the
+  resource rather than writing them by hand. Resized to twice the display size,
+  for the sake of dense screens.
+
+  Hugo's getresource cache means the second caller does not refetch. It also
+  means a change in the branding repository is only picked up once that cache is
+  dropped.
+*/ -}}
+{{- $logo := false }}
+{{- with try (resources.GetRemote site.Params.logoURL) }}
+  {{- with .Err }}
+    {{- errorf "fetching the logo from %s: %s" site.Params.logoURL . }}
+  {{- else with .Value }}
+    {{- $logo = .Resize "150x webp" }}
+  {{- else }}
+    {{- errorf "no logo at %s" site.Params.logoURL }}
+  {{- end }}
+{{- end }}
+{{- return $logo }}

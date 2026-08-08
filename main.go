@@ -24,7 +24,7 @@ import (
 )
 
 // Hugo content-addresses two kinds of file: fingerprinted assets carry a long
-// hash before the extension (main.min.<64 hex>.css) and resized images carry
+// hash before the extension (main.<64 hex>.css) and resized images carry
 // one after an _hu_ marker (8748039701_hu_<16 hex>.jpg). Either way the name
 // changes when the bytes do, so the response can be cached indefinitely.
 var fingerprinted = regexp.MustCompile(`(\.|_hu_)[0-9a-f]{16,}\.[a-z0-9]+$`)

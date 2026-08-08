@@ -82,7 +82,7 @@ Both change together when the domain moves.
 routes go on the mux in `newHandler`, which is also what the tests drive.
 
 - Cache headers key off the filename. Hugo content-addresses fingerprinted CSS
-  (`main.min.<hash>.css`) and resized images (`<name>_hu_<hash>.jpg`), and those get a year of
+  (`main.<hash>.css`) and resized images (`<name>_hu_<hash>.jpg`), and those get a year of
   `immutable`; pages and feeds get `no-cache` and revalidate to a 304; everything else gets an hour.
 - It serves the site's own `404.html` when Hugo renders one. It does not today — there is no 404
   template in the theme — so the wrapper is dormant and net/http's plain-text default shows instead.
@@ -306,6 +306,16 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
   nowhere. "Post something" has a plain-text heading because no section page sits behind it;
   "Resources" links to a `resources` section that does not exist, so its `href` renders empty —
   `site.GetPage` returns nil there and Hugo tolerates it silently.
+- **The footer is three columns** (`_partials/footer.html`): the page's provenance, the logo, and
+  the Resources links. The logo stands where the words "Makespace." used to, and is deliberately
+  *not* a link — the masthead logo already goes home, and two links to the same place put two
+  identical entries in a screen reader's links list.
+- **Resources appear twice, in the sidebar and in the footer**, so they are reachable from the
+  bottom of a long page without scrolling back up. Both read `data/resources.toml`; add a link
+  there rather than to either template, because a URL written out twice eventually differs in the
+  two places and neither copy looks wrong. Pages in a `content/resources/` section, should one ever
+  exist, are rendered after the data links by both, with no entry needed. Note the data file is read
+  through **`hugo.Data`**, not `site.Data`, which is deprecated as of Hugo 0.156 and warns on build.
 - The logo is **not** in this repository. `_partials/header.html` fetches it from
   `github.com/Makespace/Branding` (`params.logoURL`, a raw.githubusercontent.com URL on `master`)
   so there is one canonical copy. Unlike a photo, a logo that cannot be fetched fails the build.
@@ -337,17 +347,78 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
 - `layouts/_markup/render-link.html` adds `rel="external"` to any absolute link in markdown.
 - Elements needing JavaScript get `class="needs-js"`; `_partials/head.html` hides them via a
   `<noscript>` style block. The only current user is the Web Share button in `makes/single.html`.
-- CSS is a single hand-written `themes/makespace/assets/css/main.css`, unfingerprinted in
-  development and minified + SRI-fingerprinted in production via `_partials/head/css.html`.
+- **CSS is four files under `themes/makespace/assets/css/`**, `@import`ed by `main.css` in this
+  order and bundled into one stylesheet by **`css.Build`** in `_partials/head/css.html`:
+
+  | File | Edit it? | What it is |
+  |---|---|---|
+  | `ds.tokens.css` | **no** | the ds token layer, a byte-for-byte copy |
+  | `ds.body.css` | **no** | the ds components, a byte-for-byte copy |
+  | `site.tokens.css` | yes | **every Makespace value**, written back into ds at the bottom |
+  | `main.css` | yes | the site's own rules, last so it can override without specificity |
+
+  **Both `ds.*` files are pristine ports and neither is edited — the theming direction runs the
+  other way.** `site.tokens.css` declares the site's own `--color-*` names and then assigns them
+  onto the ds tokens (`--ds-brand-colour: var(--color-accent)`), which works because ds reads every
+  colour through `var()` at runtime and this file loads after `ds.tokens.css`. The point is that
+  regenerating ds is then a swap of two files with nothing of ours to re-apply, and there is exactly
+  one place a colour is decided. The trap is that a `--color-*` name must hold a literal: point one
+  back at the ds token that already points at it and the pair is a reference cycle, which CSS
+  resolves by discarding both, so text silently falls back to browser-default black.
+
+  `ds.css` is a de-branded port of the GOV.UK Design System (`govuk-frontend` 6.4.0) with every
+  class renamed `govuk-` → `ds-`; **the GDS docs are the reference manual**, substituting the
+  prefix. Its own `USAGE.md` — in the source tree it came from, `~/scratch/2026-07-08-gds` — is the
+  manual for using it, and §2 there is fourteen rules that are cheap to honour and expensive to
+  discover later.
+
+  The reason the tokens sit apart from the rules is that they are the part someone restyling the
+  site is meant to touch, and they should not have to read past the layout to find them — so
+  neither token file may contain a selector. Order is load-bearing in one direction: `ds.tokens.css`
+  must precede `ds.body.css`, whose components read those variables.
+
+  **`ds.body.css` is entirely class-scoped** — every selector contains a `.ds-` class — so it styles
+  nothing until markup opts in. Adding it changed no existing page, and the migration to ds markup
+  can proceed a template at a time.
+
+  Bundling is the point of `css.Build`, not an optimisation: handed an unresolved `@import`, a
+  browser makes a second, render-blocking request for the imported file. Development gets the bundle
+  as-is; production is minified by the same esbuild pass and SRI-fingerprinted. Because esbuild
+  minifies in place rather than renaming, the built file is `main.<hash>.css` and no longer carries
+  `.min`. It is **127 KB** (16.6 KB gzipped, 13.5 KB brotli), and note the Go server does no
+  compression at all today, so the uncompressed figure is what visitors actually download.
+
+- **Makespace orange is `#ff6900` and is not the brand colour in ds terms.** At 2.89:1 on white it
+  can be neither text on the page nor a ground for white text, so it lives in the palette as
+  `--ds-colour-makespace-orange` for decoration only, alongside `--ds-colour-makespace-green`
+  (`#93bc08`). `--color-accent` is `#c14a00`, a dark in the same hue family, and it is dark because
+  ds's `--ds-brand-colour` — which it feeds — has to work in both directions: `ds-button--inverse`
+  paints it as text on white, while the interruption panel, notification banner and inverse service
+  navigation paint white text on it. The link colour (`#a84300`) is a shade darker again — the
+  relationship GDS encode, and the reason the link colour is never the brand colour. Every value in
+  `site.tokens.css` is contrast-checked with the ratio noted beside it; changing one means
+  re-checking it.
+- **The page is three full-width bands, each wrapping its contents in a `.width` element**: the
+  masthead (the logo, on accent orange), the page itself (navigation beside `main`), and the footer
+  (provenance and site line, on a quiet grey under an accent rule). That split is the whole trick —
+  the band carries the colour edge to edge while the `.width` inside it holds a centred, capped
+  column, so the logo, the first word of the text and the footer all share a left edge. `--width`
+  sets how wide that column may get. The masthead logo is flattened to a white silhouette with
+  `filter: brightness(0) invert(1)`, because the logo is orange and green on transparency and its
+  orange half would otherwise vanish into the band; it stays full colour everywhere else.
 - **The stylesheet is intentionally almost empty**, so that a member who wants to style the site
   properly has room to. It declares variables in `:root` — colours, font stack, `--space`,
-  `--sidebar` — and then only lays out what would be unusable without it: the page grid, the quilt,
+  `--sidebar`, `--width` — and then only lays out what would be unusable without it: the bands and
+  the two columns, the quilt,
   the photo grid on a make, the form. There is no decoration at all: no shadows, rounded corners,
   transitions, hover effects or font-size scale, and browser defaults are left to handle headings,
   code and blockquotes. When adding to it, prefer a new variable to a hardcoded value, and prefer
-  restyling an element to inventing a class — the templates use nine classes in total. Two traps:
-  the two-column breakpoint is repeated as a literal in the `@media` query because CSS cannot use a
-  variable there, so it has to be changed in both places; and the markup carries no `.share-button`
-  class, so the rules that used to style it never applied to anything.
+  restyling an element to inventing a class — the templates use eleven classes in total. Three
+  traps: the two-column breakpoint is repeated as a literal in the `@media` query because CSS cannot
+  use a variable there, so it has to be changed in both places; the markup carries no
+  `.share-button` class, so the rules that used to style it never applied to anything; and the two
+  columns need `min-width: 0`, since a grid item will not shrink below its content and one wide
+  child — the form, a photo grid — would otherwise widen the column past the window and set the
+  whole page scrolling sideways.
 
 `TODO.md` tracks the outstanding work on the site.

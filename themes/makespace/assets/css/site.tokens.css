@@ -1,0 +1,129 @@
+/*
+ * The site's tokens. This is the file to edit.
+ *
+ * Everything Makespace about the way the site looks is decided here, in the
+ * site's own names, and then written back into ds at the bottom. Nothing is
+ * decided in ds.tokens.css or ds.body.css: both are byte-for-byte copies of
+ * the port, so regenerating ds is a file swap and nothing of ours is lost in
+ * it. That is the whole reason the direction runs this way rather than this
+ * file aliasing ds.
+ *
+ * The write-back works because ds reads every colour through var() at runtime
+ * and this file loads after ds.tokens.css, so redefining a ds token here wins
+ * and the components re-theme without being touched.
+ *
+ * Two things to keep in mind if you edit it:
+ *
+ *   - The --color-* names must hold literals. Point one back at the ds token
+ *     that already points at it and the pair is a reference cycle, which CSS
+ *     resolves by discarding both — text falls back to browser-default black,
+ *     with no error anywhere to say why.
+ *   - Colours here have been contrast-checked. If you change one, re-check it;
+ *     the ratios that matter are noted beside each.
+ *
+ * Nothing here may be a rule. If you want a selector, it belongs in main.css.
+ */
+
+:root {
+  /* ---------------------------------------------------------------------
+     Colour
+
+     Makespace orange is #ff6900 and it is deliberately not any of these. At
+     2.89:1 on white it can be neither text on the page nor a ground for white
+     text, so it is decoration only and lives in the palette at the bottom.
+     What is here instead is a ramp of darks in the same hue family — 23–24°
+     against the orange's 24.7° — so the site still reads as orange while
+     everything clears 4.5:1.
+     --------------------------------------------------------------------- */
+
+  /* Body text. Near-black rather than #000, which reduces the halation that
+     makes text swim for readers with dyslexia or astigmatism. */
+  --color-foreground: #0b0c0c;
+  --color-emphasis: var(--color-foreground);
+  --color-background: #ffffff;
+
+  /* The accent: the masthead band, the footer rule, and ds's brand colour.
+
+     This is dark because it has to work in both directions. ds-button--inverse
+     paints it as text on white, while the interruption panel, the notification
+     banner and the inverse service navigation paint white text on it. 4.94:1
+     satisfies both; the bright orange satisfies neither. */
+  --color-accent: #c14a00;      /* 4.94:1 on white, and under white text */
+  --color-on-accent: #ffffff;
+
+  /* The quiet surface: the footer stands on it, and so do ds's service
+     navigation, cookie banner and inset surfaces. The faintest orange tint
+     that still reads as a different surface from the page — body text on it is
+     18:1 and a link on it 5.6:1, so nothing landing here needs re-checking. */
+  --color-sunk: #fdf4ee;
+
+  /* ---------------------------------------------------------------------
+     Type, rhythm and measure
+     --------------------------------------------------------------------- */
+
+  /* Whatever the reader's system already has, in rough order of preference per
+     platform. No webfont, so nothing to download and nothing to wait for
+     before text paints. These faces are metrically close enough to Arial that
+     the ds type scale still holds. */
+  --font-body: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, Adwaita Sans, Cantarell, Ubuntu, roboto, noto, helvetica, arial, sans-serif;
+  --line-height: 1.5;
+
+  /* --space is the unit every margin and padding in main.css is a multiple of.
+     ds point 4 (20px) is the nearest thing on its scale and is where its own
+     components sit, so the two grids line up. */
+  --space: var(--ds-spacing-4);
+  --sidebar: auto;
+
+  /* Measure and page width, both site-only: ds caps content at 960px through
+     ds-width-container and keeps lines short by putting main content in a
+     two-thirds column, while this site has no grid and does it with a
+     max-width. --measure is roughly 75 characters at the body size, which is
+     the number that actually matters. */
+  --measure: 42rem;
+  --width: 72rem;
+
+  /* The width at which the layout becomes two columns. This is ds's desktop
+     breakpoint, not a number of our own, so the site's columns and the ds
+     components change shape at the same moment rather than 8px apart. It
+     cannot be a variable in the media query itself — CSS does not allow that —
+     so the value is written out again in main.css, and the two must change
+     together. */
+  --breakpoint: 769px;
+
+  /* ---------------------------------------------------------------------
+     Written back into ds
+
+     Above this line the site decides; below it ds is told. Every value here is
+     either one of the names above or, where the site has no name of its own
+     for a ds concept, a literal with its contrast noted.
+     --------------------------------------------------------------------- */
+  --ds-font-family: var(--font-body);
+
+  --ds-text-colour: var(--color-foreground);
+  --ds-surface-text-colour: var(--color-foreground);
+  --ds-body-background-colour: var(--color-background);
+  --ds-inverse-text-colour: var(--color-on-accent);
+  --ds-brand-colour: var(--color-accent);
+  --ds-template-background-colour: var(--color-sunk);
+  --ds-surface-background-colour: var(--color-sunk);
+
+  /* Links. The site has no name of its own for these. The link colour is a
+     shade darker than the accent rather than equal to it — the relationship
+     GDS encode, and the reason a link colour is never the brand colour. The
+     visited purple is ds's own, kept deliberately: a visited link has to
+     differ from an unvisited one in hue, not merely in darkness. */
+  --ds-link-colour: #a84300;        /* 6.06:1 on white, 5.58:1 on --color-sunk */
+  --ds-link-hover-colour: #8f3600;  /* 7.79:1 */
+
+  /* A separator, not information, so it is allowed to be quiet: 2.19:1 against
+     --color-sunk, a shade stronger than the ds default's own 1.96:1. */
+  --ds-surface-border-colour: #d99b6c;
+
+  /* The two real brand colours, added to the ds palette. Neither is usable as
+     text on white or as a ground for white text — orange is 2.89:1 and green
+     2.23:1 — so they are here for decoration and nothing else: a band, a rule,
+     a fill behind a mark. Both clear 3:1 against the text colour (6.78:1 and
+     8.80:1), so dark text on either is fine. */
+  --ds-colour-makespace-orange: #ff6900;
+  --ds-colour-makespace-green: #93bc08;
+}

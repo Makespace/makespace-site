@@ -1,8 +1,24 @@
+{{- /*
+  main.css is written as several files that @import one another — tokens.css
+  holds the variables, main.css the rules. css.Build runs them through esbuild,
+  which resolves those imports and emits a single stylesheet, so splitting the
+  source costs the visitor no extra request. Plain `resources.Get` would not: a
+  browser handed an unbundled @import fetches the imported file itself, and
+  blocks rendering until it arrives.
+
+  Development gets the bundle as-is, so what the browser shows is what the file
+  says. Production is minified by the same esbuild pass and fingerprinted, which
+  is what earns the immutable caching the server gives `main.<hash>.css`. Note
+  esbuild minifies in place rather than renaming, so the built file is no longer
+  called `main.min.<hash>.css`; the server matches the hash, not the `.min`.
+*/ -}}
 {{- with resources.Get "css/main.css" }}
   {{- if hugo.IsDevelopment }}
-    <link rel="stylesheet" href="{{ .RelPermalink }}">
+    {{- with . | css.Build }}
+      <link rel="stylesheet" href="{{ .RelPermalink }}">
+    {{- end }}
   {{- else }}
-    {{- with . | minify | fingerprint }}
+    {{- with . | css.Build (dict "minify" true) | fingerprint }}
       <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
     {{- end }}
   {{- end }}

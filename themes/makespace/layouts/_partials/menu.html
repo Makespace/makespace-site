@@ -2,6 +2,10 @@
 Renders the site navigation. The sections and their order are hardcoded below
 rather than driven by site.Menus.
 
+The Resources group is also in the footer, so that the members' app and the
+forms are reachable from the bottom of a long page without scrolling back up.
+Both read the same list from `data/resources.toml`; add a link there, not here.
+
 @context {page} . The is-current-anchor page.
 
 @example: {{ partial "menu.html" . }}
@@ -42,9 +46,9 @@ rather than driven by site.Menus.
     <details open>
       <summary><a href="{{ $resourcesSection.RelPermalink }}">Resources</a></summary>
       <ul>
-        <li><a rel="external" href="https://app.makespace.org/">Members' app</a></li>
-        <li><a rel="external" href="https://docs.google.com/forms/d/e/1FAIpQLScz7JjZSpS_MpE5bII2uM5WkyXrmbD4KAeH4N_RpPIu-HOudQ/viewform?usp=pp_url">Raise a trouble ticket</a></li>
-        <li><a rel="external" href="https://docs.google.com/forms/d/e/1FAIpQLSeXnBIYXfBZzLjdmRYb3W3K3F-Fx9iocXMJtf12hIIxxAxypw/viewform?usp=pp_url">Report an incident or injury</a></li>
+        {{ range hugo.Data.resources.links }}
+          <li><a rel="external" href="{{ .url }}">{{ .title }}</a></li>
+        {{ end }}
         {{ range $resourcesSection.Pages }}
           <li><a href="{{ .RelPermalink }}"{{ if eq $page.RelPermalink .RelPermalink }} class="is-current-anchor"{{ end }}>{{ .Title }}</a></li>
         {{ end }}

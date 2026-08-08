@@ -1,0 +1,237 @@
+/* =========================================================================
+   Design tokens
+   =========================================================================
+
+   Two kinds of token live here, and the difference matters:
+
+   LIVE   — the component CSS below reads these at runtime. Override one and
+            the whole system re-themes. All the colour tokens, the font family
+            and the breakpoint tokens are live.
+   VALUES — the spacing and type scales were resolved at compile time, so the
+            component CSS contains the literal pixel values, not var() calls.
+            These tokens are published so *your* CSS can sit on the same grid.
+            Changing them will not restyle the shipped components.
+
+   ========================================================================= */
+
+:root {
+  /* ---------------------------------------------------------------------
+     Typeface (LIVE)
+
+     GOV.UK's own typeface, GDS Transport, is licensed for use on gov.uk only
+     and is deliberately absent. This is the fallback stack GOV.UK itself
+     falls back to, widened slightly. Substitute your own face here; keep the
+     metrics close to Arial or the type scale below will feel wrong.
+     --------------------------------------------------------------------- */
+  --ds-font-family: arial, helvetica, sans-serif;
+  --ds-font-family-print: sans-serif;
+  --ds-font-weight-regular: 400;
+  --ds-font-weight-bold: 700;
+
+  /* ---------------------------------------------------------------------
+     Foreground and background (LIVE)
+     --------------------------------------------------------------------- */
+  --ds-text-colour: #0b0c0c;              /* body text — near-black, not #000 */
+  --ds-secondary-text-colour: #484949;    /* hints, captions, muted links */
+  --ds-inverse-text-colour: #ffffff;      /* text on a dark surface */
+  --ds-print-text-colour: #000000;        /* true black, so printers use no colour ink */
+  --ds-body-background-colour: #ffffff;
+  --ds-template-background-colour: #f4f8fb;
+
+  /* Brand and links (LIVE) */
+  --ds-brand-colour: #1d70b8;
+  --ds-link-colour: #1a65a6;
+  --ds-link-visited-colour: #54319f;
+  --ds-link-hover-colour: #0f385c;
+  --ds-link-active-colour: #0b0c0c;
+
+  /* Focus (LIVE) — see the note on the two-part focus indicator in USAGE.md */
+  --ds-focus-colour: #ffdd00;
+  --ds-focus-text-colour: #0b0c0c;
+
+  /* State (LIVE) */
+  --ds-error-colour: #ca3535;
+  --ds-success-colour: #0f7a52;
+
+  /* Lines and controls (LIVE) */
+  --ds-border-colour: #cecece;
+  --ds-input-border-colour: #0b0c0c;
+  --ds-hover-colour: #cecece;
+
+  /* "Surfaces" — panels and banners with their own palette (LIVE) */
+  --ds-surface-background-colour: #f4f8fb;
+  --ds-surface-text-colour: #0b0c0c;
+  --ds-surface-border-colour: #8eb8dc;
+
+  /* ---------------------------------------------------------------------
+     Breakpoints (LIVE as custom properties, but @media rules in the
+     component CSS use the literal values — changing these will not move
+     the components' breakpoints.)
+     --------------------------------------------------------------------- */
+  --ds-breakpoint-mobile: 20rem;    /* 320px */
+  --ds-breakpoint-tablet: 40.0625rem;  /* 641px */
+  --ds-breakpoint-desktop: 48.0625rem; /* 769px */
+
+  /* ---------------------------------------------------------------------
+     Spacing scale (VALUES)
+
+     One scale drives every margin and padding in the system. There are two
+     readings of it. The STATIC scale is the plain value, used where the gap
+     should not change with viewport. The RESPONSIVE scale compresses points
+     4 and up on mobile and relaxes them at tablet — this is what the
+     components use, and it is why pages do not feel cramped on a phone.
+     Points 0 to 3 are identical in both.
+     --------------------------------------------------------------------- */
+  --ds-spacing-0: 0;
+  --ds-spacing-1: 5px;
+  --ds-spacing-2: 10px;
+  --ds-spacing-3: 15px;
+  --ds-spacing-4: 20px;
+  --ds-spacing-5: 25px;
+  --ds-spacing-6: 30px;
+  --ds-spacing-7: 40px;
+  --ds-spacing-8: 50px;
+  --ds-spacing-9: 60px;
+
+  /* Responsive readings: mobile value, growing to the static value at tablet.
+     Pair each with `@media (min-width: 40.0625em)` in your own CSS. */
+  --ds-spacing-4-mobile: 15px;  /* → 20px at tablet */
+  --ds-spacing-5-mobile: 15px;  /* → 25px */
+  --ds-spacing-6-mobile: 20px;  /* → 30px */
+  --ds-spacing-7-mobile: 25px;  /* → 40px */
+  --ds-spacing-8-mobile: 30px;  /* → 50px */
+  --ds-spacing-9-mobile: 40px;  /* → 60px */
+
+  /* ---------------------------------------------------------------------
+     Type scale (VALUES)
+
+     Named by their desktop pixel size. Sizes 16 and 19 are fixed at all
+     widths; everything above shrinks on mobile. Line heights are unitless
+     so they scale with any inherited font size.
+     --------------------------------------------------------------------- */
+  --ds-font-size-16: 1rem;         /* 16px / 20px line — fixed at all widths */
+  --ds-font-size-19: 1.1875rem;    /* 19px / 25px line — fixed. Body default. */
+  --ds-font-size-24: 1.5rem;       /* mobile 1.3125rem (21px / 25px) */
+  --ds-font-size-27: 1.6875rem;    /* mobile 1.3125rem (21px / 25px) */
+  --ds-font-size-36: 2.25rem;      /* mobile 1.6875rem (27px / 30px) */
+  --ds-font-size-48: 3rem;         /* mobile 2rem (32px / 35px) */
+  --ds-font-size-80: 5rem;         /* mobile 3.3125rem (53px / 55px) */
+
+  /* Unitless, so nested elements inherit a ratio rather than a frozen pixel
+     value. Every underlying pixel line height is a multiple of 5. */
+  --ds-line-height-16: 1.25;
+  --ds-line-height-19: 1.3157894737;
+  --ds-line-height-24: 1.25;           /* mobile 1.1904761905 */
+  --ds-line-height-27: 1.1111111111;   /* mobile 1.1904761905 */
+  --ds-line-height-36: 1.1111111111;
+  --ds-line-height-48: 1.0416666667;   /* mobile 1.09375 */
+  --ds-line-height-80: 1;              /* mobile 1.0377358491 */
+
+  /* ---------------------------------------------------------------------
+     Layout (VALUES)
+     --------------------------------------------------------------------- */
+  --ds-page-width: 960px;
+  --ds-page-centre-at: 1020px;  /* page-width + a full gutter each side */
+  --ds-gutter: 30px;
+  --ds-gutter-half: 15px;
+
+  /* ---------------------------------------------------------------------
+     Borders and focus geometry (VALUES)
+     --------------------------------------------------------------------- */
+  --ds-border-width: 5px;               /* headline rules, error-summary edge */
+  --ds-border-width-wide: 10px;
+  --ds-border-width-narrow: 4px;
+  --ds-border-width-form-element: 2px;  /* every input, select, textarea */
+  --ds-focus-width: 3px;
+  --ds-hover-width: 10px;
+
+  /* Link underlines (VALUES) */
+  --ds-link-underline-thickness: max(1px, 0.0625rem);
+  --ds-link-underline-offset: 0.1578em;
+  --ds-link-hover-underline-thickness: max(3px, 0.1875rem, 0.12em);
+
+  /* ---------------------------------------------------------------------
+     Extended palette (VALUES)
+
+     Used by tags and by anything of yours that needs a wider range. Each hue
+     has a primary, lighter tints and darker shades; tints and shades are
+     picked so text on tint-80/95 and white on shade-25/50 both clear WCAG AA.
+     --------------------------------------------------------------------- */
+  --ds-colour-blue: #1d70b8;
+  --ds-colour-blue-tint-25: #5694ca;
+  --ds-colour-blue-tint-50: #8eb8dc;
+  --ds-colour-blue-tint-80: #d2e2f1;
+  --ds-colour-blue-tint-95: #f4f8fb;
+  --ds-colour-blue-shade-10: #1a65a6;
+  --ds-colour-blue-shade-25: #16548a;
+  --ds-colour-blue-shade-50: #0f385c;
+
+  --ds-colour-green: #0f7a52;
+  --ds-colour-green-tint-25: #4b9b7d;
+  --ds-colour-green-tint-50: #87bca8;
+  --ds-colour-green-tint-80: #cfe4dc;
+  --ds-colour-green-tint-95: #f3f8f6;
+  --ds-colour-green-shade-25: #0b5c3e;
+  --ds-colour-green-shade-50: #083d29;
+
+  --ds-colour-teal: #158187;
+  --ds-colour-teal-tint-25: #50a1a5;
+  --ds-colour-teal-tint-50: #8ac0c3;
+  --ds-colour-teal-tint-80: #d0e6e7;
+  --ds-colour-teal-tint-95: #f3f9f9;
+  --ds-colour-teal-shade-25: #106165;
+  --ds-colour-teal-shade-50: #0b4144;
+
+  --ds-colour-purple: #54319f;
+  --ds-colour-purple-tint-25: #7f65b7;
+  --ds-colour-purple-tint-50: #aa98cf;
+  --ds-colour-purple-tint-80: #ddd6ec;
+  --ds-colour-purple-tint-95: #f6f5fa;
+  --ds-colour-purple-shade-25: #3f2577;
+  --ds-colour-purple-shade-50: #2a1950;
+
+  --ds-colour-magenta: #ca357c;
+  --ds-colour-magenta-tint-25: #d7689d;
+  --ds-colour-magenta-tint-50: #e59abe;
+  --ds-colour-magenta-tint-80: #f4d7e5;
+  --ds-colour-magenta-tint-95: #fcf5f8;
+  --ds-colour-magenta-shade-25: #98285d;
+  --ds-colour-magenta-shade-50: #651b3e;
+
+  --ds-colour-red: #ca3535;
+  --ds-colour-red-tint-25: #d76868;
+  --ds-colour-red-tint-50: #e59a9a;
+  --ds-colour-red-tint-80: #f4d7d7;
+  --ds-colour-red-tint-95: #fcf5f5;
+  --ds-colour-red-shade-25: #982828;
+  --ds-colour-red-shade-50: #651b1b;
+
+  --ds-colour-orange: #f47738;
+  --ds-colour-orange-tint-25: #f7996a;
+  --ds-colour-orange-tint-50: #fabb9c;
+  --ds-colour-orange-tint-80: #fde4d7;
+  --ds-colour-orange-tint-95: #fef8f5;
+  --ds-colour-orange-shade-25: #b7592a;
+  --ds-colour-orange-shade-50: #7a3c1c;
+
+  --ds-colour-yellow: #ffdd00;
+  --ds-colour-yellow-tint-25: #ffe640;
+  --ds-colour-yellow-tint-50: #ffee80;
+  --ds-colour-yellow-tint-80: #fff8cc;
+  --ds-colour-yellow-tint-95: #fffdf2;
+  --ds-colour-yellow-shade-25: #bfa600;
+  --ds-colour-yellow-shade-50: #806f00;
+
+  --ds-colour-black: #0b0c0c;
+  --ds-colour-black-tint-25: #484949;  /* "dark grey" */
+  --ds-colour-black-tint-50: #858686;
+  --ds-colour-black-tint-80: #cecece;  /* "mid grey" */
+  --ds-colour-black-tint-95: #f3f3f3;  /* "light grey" */
+  --ds-colour-white: #ffffff;
+}
+
+@media print {
+  :root {
+    --ds-text-colour: var(--ds-print-text-colour, #000000);
+  }
+}
