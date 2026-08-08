@@ -19,9 +19,16 @@ Both read the same list from `data/resources.toml`; add a link there, not here.
     {{/* One group per content section, in this order. A section with no
          _index.md does not exist as far as Hugo is concerned, so `with` skips
          it rather than rendering a heading that links nowhere. */}}
-    {{- range slice "makes" "photos" "writeups" "policies" }}
+    {{- range slice "makes" "photos" "writeups" "governance" }}
       {{- with site.GetPage "section" . }}
-    <details open>
+      {{- /* Groups stand open, because a disclosure that hides three links is
+             just a click in the way. A section may set `navCollapsed` when its
+             list is long enough for that to stop being true — Governance holds
+             the whole of the old site — and it still opens when the reader is
+             somewhere inside it, so the current page is never hidden behind a
+             closed disclosure. */}}
+      {{- $open := or (not .Params.navCollapsed) (eq $page.Section .Section) }}
+    <details{{ if $open }} open{{ end }}>
       <summary><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></summary>
       <ul>
         {{ range .Pages }}

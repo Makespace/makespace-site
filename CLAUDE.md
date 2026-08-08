@@ -282,25 +282,47 @@ The content sections, plus the standalone submission pages (`content/submit.md`,
 - `content/makes/` — member projects. Uses `params.images` (photo filenames), `members` (list of
   member names) and `params.license`. Rendered by the section-specific `layouts/makes/single.html`;
   anything else falls through to `layouts/page.html`.
-- `content/policies/` — the agreements, rules and notices that govern how Makespace runs. Ordered by
-  `weight` rather than date, because the order of a policy list is a decision; the agreement and the
-  rules come first, the governance documents last. Rendered by `layouts/policies/single.html` and
-  `layouts/policies/section.html`.
+- `content/governance/` — **the whole of the old Makespace site, as an index.** 34 pages, of which
+  nine are the policies and agreements and the rest is everything else the old site holds. Ordered by
+  `weight` rather than date, because this order is a decision; grouped by `params.group` under the
+  headings listed in the section's own `_index.md`. Rendered by `layouts/governance/single.html` and
+  `layouts/governance/section.html`.
 
-**`params.legacyUrl` means the old site is still authoritative.** Makespace's policies live on the
-old WordPress site at `web.makespace.org`, and are being moved across one at a time. Until a policy
-has moved, its page here carries `params.legacyUrl` pointing at the old page and says so in a notice
-above its own text; the body is a summary, not the policy. Moving one across is pasting the text in
-and **deleting the field** — the presence of the field is the only signal, so a page that has been
-moved but kept the field claims to be a pointer while carrying the real text. The section listing
-reads the same field to mark which policies have not moved yet.
+  Note the name is wider than most of what is in it — the blog archive and the 2020 PPE pages are
+  not governance in any sense. The section is the **holding place for the old site**, so that
+  nothing is lost track of while pages are moved to better homes one at a time; as sections grow to
+  receive them, this one should shrink back towards the documents it is named for.
 
-That the old site is a WordPress install is useful when moving one: `web.makespace.org` answers the
-REST API, so `curl 'https://web.makespace.org/wp-json/wp/v2/pages?per_page=100'` gives every page's
-slug, title and rendered HTML in one request, without crawling. Two of them cannot be read that way,
-because the page body is not where the content is — `/health-and-safety-policy/` is an empty page
-with a published Google Doc in an `<iframe>`, and `/risk-assessment/` is a single link to a Google
-Sheet. Both need somewhere for their content to actually go before the field can come off.
+**`params.legacyUrl` means the old site is still authoritative.** The old WordPress site at
+`web.makespace.org` is being moved across one page at a time. Until a page has moved, its page here
+carries `params.legacyUrl` pointing at the old URL and says so in a notice above its own text; the
+body is a summary, not the content. Moving one across is pasting the text in and **deleting the
+field** — the presence of the field is the only signal, so a page that has been moved but kept the
+field claims to be a pointer while carrying the real text. The section listing reads the same field
+to mark what has not moved yet. All 34 currently have one.
+
+Two things follow from the section being an index of somewhere else. `params.group` decides which
+heading a page appears under, and the section template renders anything with an unrecognised group
+under **Other** rather than dropping it — a page vanishing from the index over a typo is a worse
+failure than a heading that should not be there. And the group is `navCollapsed` in the sidebar,
+since 34 links is not a list anyone wants opened by default; it still opens when the reader is
+inside the section, so the current page is never hidden behind a closed disclosure.
+
+That the old site is a WordPress install is what made the inventory cheap, and is worth knowing when
+moving a page: it answers the REST API, so
+`curl 'https://web.makespace.org/wp-json/wp/v2/pages?per_page=100'` gives every page's slug, title
+and rendered HTML in one request, without crawling. A scrape of all 40 pages sits in
+`~/scratch/2026-08-08-web.makespace.org/`.
+
+Six of those 40 are deliberately **not** here: `/` (the old front page), `/my-account/`,
+`/mailchimp/` and `/mailchimp-thank-you/` are site plumbing with no content, and
+`/policies_rules_and_agreements/` and `/notices/` are hub pages that this section replaces —
+indexing them from the index would be circular.
+
+Two more cannot be read through the API at all, because the page body is not where the content is:
+`/health-and-safety-policy/` is an empty page with a published Google Doc in an `<iframe>`, and
+`/risk-assessment/` is a single link to a Google Sheet. Both need somewhere for their content to
+actually go before the field can come off.
 
 `content/studies/` (case studies, front matter `author`) and `content/equipment/` (tools, front
 matter `category`, `location`, `status`) were **removed for now** — both the content and their nav
@@ -318,7 +340,8 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
 ## Theme structure worth knowing
 
 - `layouts/_partials/menu.html` does not use Hugo's menu system at all. It renders one group per
-  content section — **Makes**, **Photos**, **Writeups**, **Policies**, in that order, from a hardcoded list —
+  content section — **Makes**, **Photos**, **Writeups**, **Governance**, in that order, from a hardcoded
+  list, each open unless its `_index.md` sets `navCollapsed` —
   then **Post something** (the three submission forms) and **Resources** (the members' app and the
   Google Forms). Adding a section to the nav means adding it to that list *and* giving it an
   `_index.md`: the group is wrapped in `with site.GetPage`, and a section with no `_index.md` does

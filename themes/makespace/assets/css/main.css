@@ -412,7 +412,22 @@ form.submit-make button {
   content: '— ';
 }
 
-.policy-list dd {
+.governance-list dt {
+  /* ds sizes `p` at 19px but leaves `dt` and `dd` at the inherited 16px. The
+     summary in each `dd` is a rendered paragraph, so left alone the entry's
+     title comes out smaller than its own description — the hierarchy upside
+     down. Matching the paragraph token and taking the weight puts it back. */
+  font-size: var(--ds-font-size-19);
+  font-weight: bold;
+}
+
+.legacy-marker {
+  /* Sits inside the bold term, but it is an aside about the entry rather than
+     part of its name, so it does not inherit the emphasis. */
+  font-weight: normal;
+}
+
+.governance-list dd {
   margin-left: 0;
   margin-bottom: var(--space);
   max-width: var(--measure);
