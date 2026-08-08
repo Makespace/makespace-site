@@ -1,0 +1,18 @@
+{{ define "main" }}
+  <h1>{{ .Title }}</h1>
+
+  {{/* `params.legacyUrl` means exactly one thing: the authoritative text of
+       this policy is still on the old WordPress site, and this page is a
+       pointer to it. Whatever body text the page carries is a summary, not the
+       policy — so the note says so, and sits above the summary rather than
+       below it. Moving a policy across means pasting the text in and deleting
+       the field; there is no third state to render. */}}
+  {{ with .Params.legacyUrl }}
+    <p class="legacy-notice">
+      This policy has not been moved across yet. The version that counts is
+      <a rel="external" href="{{ . }}">on the old Makespace site</a>.
+    </p>
+  {{ end }}
+
+  {{ .Content }}
+{{ end }}

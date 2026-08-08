@@ -19,7 +19,7 @@ Both read the same list from `data/resources.toml`; add a link there, not here.
     {{/* One group per content section, in this order. A section with no
          _index.md does not exist as far as Hugo is concerned, so `with` skips
          it rather than rendering a heading that links nowhere. */}}
-    {{- range slice "makes" "photos" "writeups" }}
+    {{- range slice "makes" "photos" "writeups" "policies" }}
       {{- with site.GetPage "section" . }}
     <details open>
       <summary><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></summary>

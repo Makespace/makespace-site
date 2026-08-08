@@ -364,3 +364,23 @@ form.submit-make button {
   display: block;
   margin-bottom: 0.5rem;
 }
+
+/* A policy whose text is still on the old site says so before it says anything
+   else. A rule down the left is enough to separate the notice from the summary
+   under it without introducing a box, a colour or a corner radius that nothing
+   else on the site has. */
+.legacy-notice {
+  border-left: 4px solid var(--color-emphasis);
+  padding-left: var(--space);
+}
+
+/* The same fact, in the listing, where it has to fit on the end of a title. */
+.legacy-marker::before {
+  content: '— ';
+}
+
+.policy-list dd {
+  margin-left: 0;
+  margin-bottom: var(--space);
+  max-width: var(--measure);
+}
