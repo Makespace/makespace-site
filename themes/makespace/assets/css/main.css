@@ -104,9 +104,10 @@ h4 {
   line-height: 1.2;
 }
 
-a {
-  color: var(--color-accent);
-}
+/* No colour rule for links here: ds.elements.css states them, in blue, and the
+   accent is not a link colour. See the note beside the link tokens in
+   site.tokens.css. */
+
 
 /* render-link.html marks absolute links in markdown as external; this is what
    makes that visible. */
@@ -519,6 +520,37 @@ form.submit-make select {
 
 form.submit-make .field-help {
   margin: 0.25rem 0 0;
+}
+
+/* Dropzone draws its drop area as a thin, rounded, 150px-deep box, which next
+   to a column of ds controls reads as a different kind of thing altogether. Its
+   stylesheet is loaded before this one (see head.html) so these rules win the
+   tie on source order rather than by out-specifying it.
+
+   The border is copied from what ds gives an input or a textarea — 2px, square,
+   --ds-input-border-colour — and the text is set at their font size, so the
+   only thing left distinguishing the drop area is its depth, which is what
+   makes it look like something you can drop onto. */
+form.submit-make .dropzone {
+  min-height: 0;
+  padding: 5px;
+  border: 2px solid var(--ds-input-border-colour);
+  border-radius: 0;
+  font-size: var(--ds-font-size-19);
+  line-height: 1.25;
+}
+
+form.submit-make .dropzone .dz-message {
+  margin: 2.5rem 0;
+}
+
+/* Nothing else on the site has a rounded corner; a thumbnail should not be the
+   exception. */
+form.submit-make .dropzone .dz-preview .dz-image,
+form.submit-make .dropzone .dz-preview.dz-file-preview .dz-image,
+form.submit-make .dropzone .dz-preview .dz-details .dz-filename span,
+form.submit-make .dropzone .dz-preview .dz-details .dz-size span {
+  border-radius: 0;
 }
 
 form.submit-make button {

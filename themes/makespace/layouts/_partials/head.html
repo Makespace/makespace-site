@@ -1,11 +1,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" .Title site.Title }}{{ end }}</title>
-{{ partialCached "head/css.html" . }}
-{{- /* Only the submission pages use Dropzone, so only they pay for its CSS. */}}
+{{- /* Only the submission pages use Dropzone, so only they pay for its CSS. It
+       goes before the site's own stylesheet, not after: main.css restyles the
+       drop area to match the other form controls, and both spell the selector
+       `.dropzone`, so a tie is broken by source order. */}}
 {{- if hasPrefix (string .Layout) "submit" }}
   {{ partialCached "head/dropzone-css.html" . }}
 {{- end }}
+{{ partialCached "head/css.html" . }}
 <noscript>
   <style>
     .needs-js { display: none !important; }

@@ -107,13 +107,19 @@
   --ds-template-background-colour: var(--color-sunk);
   --ds-surface-background-colour: var(--color-sunk);
 
-  /* Links. The site has no name of its own for these. The link colour is a
-     shade darker than the accent rather than equal to it — the relationship
-     GDS encode, and the reason a link colour is never the brand colour. The
-     visited purple is ds's own, kept deliberately: a visited link has to
-     differ from an unvisited one in hue, not merely in darkness. */
-  --ds-link-colour: #a84300;        /* 6.06:1 on white, 5.58:1 on --color-sunk */
-  --ds-link-hover-colour: #8f3600;  /* 7.79:1 */
+  /* Links are ds's own blue and are deliberately not overridden here. An
+     orange link — even a dark one in the accent's hue family — reads as
+     decoration rather than as something to click, because a century of blue
+     underlined text is what a reader has been taught. So: no --ds-link-colour,
+     no --ds-link-visited-colour, no hover or active. ds's values are
+     #1a65a6 (6.08:1 on white, 5.60:1 on --color-sunk), #54319f visited and
+     #0f385c hover, all contrast-checked where this site puts them.
+
+     This is the one place the site does not take the accent, and the temptation
+     to make links match the masthead is exactly what this comment exists to
+     refuse. It is not only anchors: ds.elements.css paints <summary> in
+     --ds-link-colour too, so the navigation's group headings follow the links.
+     --------------------------------------------------------------------- */
 
   /* A separator, not information, so it is allowed to be quiet: 2.19:1 against
      --color-sunk, a shade stronger than the ds default's own 1.96:1. */

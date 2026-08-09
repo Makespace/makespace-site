@@ -144,6 +144,12 @@ released since 2021. The stable line is 5.9.3. Both the script and its CSS are f
 and served from this site, so visitors make no request to a CDN, and the CSS only loads on pages
 whose layout name starts with `submit`.
 
+**Dropzone's stylesheet is linked *before* the site's own, unlike everything else fetched at build
+time.** Left as it draws itself the drop area is a thin, rounded, 150px-deep box beside a column of
+2px square ds controls, so `main.css` restyles it to match — and both files spell the selector
+`.dropzone`, which ties on specificity and breaks on source order. Loading ours second is what makes
+the override possible without inventing a class or an `!important`.
+
 The flow, and why each part is the way it is:
 
 - **Photos are re-encoded, never stored as sent** (`image.go`). That strips EXIF, which on a phone
