@@ -6,11 +6,10 @@ Its own partial because the groups are no longer in one run — Other sits below
 "Post something" while the rest sit above it — and a second copy of this
 markup would be a second place for the current-page marker to be got wrong.
 
-Groups stand open, because a disclosure that hides three links is just a click
-in the way. A section may set `navCollapsed` in its front matter when its list
-is long enough for that to stop being true — Other holds the whole of the
-official site — and it still opens when the reader is somewhere inside it, so
-the current page is never hidden behind a closed disclosure.
+A group is a heading and a list, not a disclosure. Every group is short enough
+to read at a glance now that only four pages are listed, so a control that hid
+one would only ever be a click in the way; the list is indented instead, which
+says the same thing about what belongs to what and costs nothing to operate.
 
 Only the first `$limit` pages are listed, with the rest behind a "More (N)"
 link to the section itself: the sidebar is a way in, not a table of contents,
@@ -33,7 +32,6 @@ never appears on the section it exists for.
 {{- /* A section with no _index.md does not exist as far as Hugo is concerned,
        so this skips it rather than rendering a heading that links nowhere. */}}
 {{- with .section }}
-  {{- $open := or (not .Params.navCollapsed) (eq $current.Section .Section) }}
   {{- $shown := first $limit .Pages }}
   {{- $hasCurrent := false }}
   {{- range $shown }}
@@ -45,8 +43,11 @@ never appears on the section it exists for.
     {{- end }}
   {{- end }}
   {{- $more := sub (len .Pages) (len $shown) }}
-    <details{{ if $open }} open{{ end }}>
-      <summary><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></summary>
+    <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
+    {{- /* A section with nothing in it yet gets its heading and no list: an
+           empty <ul> is markup for a list of no things, which is not what an
+           unpopulated section is. */}}
+    {{- if $shown }}
       <ul>
         {{ range $shown }}
           <li><a href="{{ .RelPermalink }}"{{ if eq $current.RelPermalink .RelPermalink }} class="is-current-anchor"{{ end }}>{{ .Title }}</a></li>
@@ -55,5 +56,5 @@ never appears on the section it exists for.
           <li><a class="nav-more" href="{{ .RelPermalink }}">More ({{ $more }})</a></li>
         {{ end }}
       </ul>
-    </details>
+    {{- end }}
 {{- end }}

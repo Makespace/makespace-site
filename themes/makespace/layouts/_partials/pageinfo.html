@@ -18,6 +18,20 @@
 {{- $repo := site.Params.repoURL }}
 {{- if or (not .Date.IsZero) .GitInfo .File }}
 <div class="pageinfo">
+  {{- /* The column had no heading while the three beside it did, so it read as
+         a stray block rather than as one of four. Plain text, not a link: there
+         is no page of page info to send anyone to. */}}
+  <h2>Page info</h2>
+
+  {{- /* The edit link leads, above the dates rather than below them. It is the
+         one thing here a reader can act on — everything under it is a record of
+         what has already happened — and at the foot of the block it sat below a
+         commit subject of unpredictable length, so where it landed depended on
+         somebody else's prose. */}}
+  {{- with .File }}
+    <a class="edit-page" href="{{ $repo }}/edit/main/{{ .Path }}">Edit this page</a>
+  {{- end }}
+
   <dl>
     {{- if not .Date.IsZero }}
     <dt>Published</dt>
@@ -39,9 +53,5 @@
       </dd>
     {{- end }}
   </dl>
-
-  {{- with .File }}
-    <a class="edit-page" href="{{ $repo }}/edit/main/{{ .Path }}">Edit this page</a>
-  {{- end }}
 </div>
 {{- end }}

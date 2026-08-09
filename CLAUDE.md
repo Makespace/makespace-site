@@ -505,9 +505,9 @@ heading a page appears under, and the section template renders anything with an 
 under **Uncategorised** rather than dropping it — a page vanishing from the index over a typo is a
 worse failure than a heading that should not be there. That heading was itself "Other" until the
 section took the name; a fallback spelled the same as its own section reads as a group rather than
-as a mistake. And the group is `navCollapsed` in the sidebar, since 34 links is not a list anyone
-wants opened by default; it still opens when the reader is inside the section, so the current page
-is never hidden behind a closed disclosure.
+as a mistake. In the sidebar the group is four links and a "More (30)", like every other section —
+it used to be `navCollapsed`, a disclosure closed over all 34, and neither the field nor the
+mechanism behind it exists any more.
 
 That the official site is a WordPress install is what made the inventory cheap, and is worth
 knowing when moving a page: it answers the REST API, so
@@ -552,9 +552,12 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
   concerned, so it is skipped rather than rendering a heading that links nowhere.
 - A section group is `layouts/_partials/nav-section.html` — its own partial only because the groups
   are no longer in one run, and a second copy of that markup would be a second place to get the
-  current-page marker wrong. Groups stand open unless the section's `_index.md` sets
-  `navCollapsed`, which only Other does, and a collapsed group still opens when the reader is
-  inside it so the current page is never hidden behind a closed disclosure.
+  current-page marker wrong. **A group is an `<h2>` and a `<ul>`, not a disclosure**: with four
+  pages listed none is long enough for hiding it to be worth a click, so the indent on the list is
+  all that says which heading the pages belong to. They were `<details open>` — that, and the
+  `navCollapsed` front-matter field that closed Other's, are gone. A section with nothing in it yet
+  renders its heading and no list at all, which is why groups are spaced by a margin above the
+  heading rather than below the list.
 
   **A group lists four pages and then "More (N)", linking to the section.** The sidebar is a way
   in, not a table of contents, and a section that grows should not grow the navigation with it. N
@@ -606,6 +609,14 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
   put two identical entries in a screen reader's links list. It sits in the markup after the columns
   of words, where a reader meets it, and is *placed* into the corner by the grid rather than flowed
   there, so the visual order costs nothing in reading order.
+
+  **All four columns carry an `h2`**, the provenance one reading "Page info", and inside it the edit
+  link leads rather than trails: it is the only thing in the column a reader can act on, and at the
+  foot it sat below a commit subject of unpredictable length, so where it landed depended on somebody
+  else's prose. The heading rule they share is what keeps them one size — and note the sidebar's
+  rules say `.columns > nav`, not `nav`, because the Resources block is a `nav` too. Unqualified they
+  reached it and sized that one heading at 19px against the footer's 0.9rem; its own class rules put
+  back the margins and the list styling, so nothing but the size gave it away.
 
   The tracks are named explicitly, `repeat(3, minmax(min-content, max-content))` plus a flexible
   fourth. That is deliberate, and the two grids it is not are both failures this has already had.

@@ -291,14 +291,46 @@ footer {
 
 /* Navigation -------------------------------------------------------------- */
 
-nav ul {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 0 var(--space);
+/* A group is a heading with a list under it. It was a disclosure, and is not
+   one any more: with only four pages listed no group is long enough for hiding
+   it to be worth a click, and an indent says what belongs to what without
+   anything to operate. The "Menu" disclosure below is the exception, and it is
+   about the narrow window rather than about the groups.
+
+   The size is stated here because it used to arrive by accident: ds.elements.css
+   sizes `details` at 19px and every group inherited that from the disclosure it
+   was. Saying it once at the top means one size for the whole sidebar, and the
+   two elements ds gives a size of their own — the headings and the lists — are
+   put back to inheriting it, the same move `.footer-columns` makes.
+
+   These say `.columns > nav` rather than `nav`, and the qualifier is load-
+   bearing rather than tidy: the footer's Resources block is a `nav` too, so a
+   bare selector reached it and sized its heading and its links at 19px while
+   the three columns beside it were the footer's own 0.9rem. Its own class rules
+   put back the margins and the list styling, which is why only the size showed
+   — one heading in four a size larger than the rest, for no reason a reader
+   could see. The sidebar is the only `nav` that is a child of `.columns`. */
+.columns > nav {
+  font-size: var(--ds-font-size-19);
 }
 
-nav details {
-  margin-bottom: var(--space);
+.columns > nav :where(h2, ul) {
+  font-size: inherit;
+}
+
+/* Groups are separated above rather than below, so that a section with nothing
+   in it yet — which renders no list at all — is spaced like the rest. */
+.columns > nav h2 {
+  margin: var(--space) 0 0;
+  line-height: inherit;
+}
+
+.columns > nav ul {
+  list-style: none;
+  padding: 0;
+  /* The indent, which is the whole of what says these pages are the heading's.
+     It is `--space` because everything else in the layout is. */
+  margin: 0 0 0 var(--space);
 }
 
 /* Below the breakpoint the navigation stacks above the page, where open it is a
@@ -322,6 +354,7 @@ nav details {
   padding: var(--space) var(--space) var(--space) calc(var(--space) + 25px);
   border: 2px solid var(--ds-input-border-colour);
   font-weight: bold;
+  cursor: pointer;
 }
 
 .nav-menu > summary::before {
@@ -362,26 +395,18 @@ nav details {
   }
 }
 
-nav summary {
-  cursor: pointer;
-}
-
 .is-current-anchor {
   font-weight: bold;
 }
 
 /* Search ------------------------------------------------------------------ */
 
-/* The one link in the sidebar that is not part of a group, so it needs the
-   spacing a `details` gets for itself — and the size, which it would otherwise
-   not have: ds.elements.css sizes `details` at 19px and everything in a group
-   inherits that, while a bare `<a>` inherits the body's 16px. Left alone the
-   first item in the navigation is the one that is a size smaller than the
-   rest. */
+/* The one link in the sidebar that is not part of a group, so it needs for
+   itself the spacing a group gets from its heading. The size it now inherits
+   from `nav` along with everything else. */
 .nav-search {
   display: block;
   margin-bottom: var(--space);
-  font-size: var(--ds-font-size-19);
 }
 
 /* Pagefind's components, told to look like the rest of the site.
@@ -605,6 +630,7 @@ ul.byline > li:not(:first-child)::before {
   max-width: var(--measure);
 }
 
+.pageinfo h2,
 .footer-resources h2,
 .footer-address h2,
 .footer-contact h2 {
@@ -653,6 +679,17 @@ ul.byline > li:not(:first-child)::before {
      the width of a whole sentence and push the columns beside it off the row,
      so the width is capped here and the subject wraps instead. */
   max-width: 16rem;
+}
+
+/* The edit link now sits between the heading and the dates, where it needs a
+   margin under it or "Edit this page" and "Published" run together as two lines
+   of the same block. `inline-block` rather than `block` because a vertical
+   margin does nothing on an inline box — and because a block anchor's click
+   target is the whole 16rem column, so clicking empty space beside the words
+   would open GitHub. */
+.edit-page {
+  display: inline-block;
+  margin-bottom: var(--space);
 }
 
 .pageinfo dt {

@@ -3,7 +3,6 @@ title: 'Other'
 date: '2026-08-08T12:00:00+01:00'
 draft: false
 params:
-    navCollapsed: true
     # The order the groups are shown in, and the only thing that decides it.
     # A page whose `group` is not one of these still appears, under
     # "Uncategorised" at the end — losing a page because of a typo in its

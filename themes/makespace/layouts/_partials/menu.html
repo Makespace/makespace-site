@@ -37,37 +37,33 @@ instead. See the `.nav-menu` rules there; the reveal is the interesting half.
       {{- range slice "makes" "photos" "writeups" }}
         {{- partial "nav-section.html" (dict "section" (site.GetPage "section" .) "current" $page) }}
       {{- end }}
-      <details open>
-        {{/* Plain text rather than a link: there is no section page behind this
-             group, and an anchor with an empty href is worse than no anchor. */}}
-        <summary>Post something</summary>
-        <ul>
-          {{ range slice "/submit" "/add-photos" "/add-writeup" }}
-            {{ with site.GetPage . }}
-              <li><a href="{{ .RelPermalink }}"{{ if eq $page.RelPermalink .RelPermalink }} class="is-current-anchor"{{ end }}>{{ .Title }}</a></li>
-            {{ end }}
+      {{/* Plain text rather than a link: there is no section page behind this
+           group, and an anchor with an empty href is worse than no anchor. */}}
+      <h2>Post something</h2>
+      <ul>
+        {{ range slice "/submit" "/add-photos" "/add-writeup" }}
+          {{ with site.GetPage . }}
+            <li><a href="{{ .RelPermalink }}"{{ if eq $page.RelPermalink .RelPermalink }} class="is-current-anchor"{{ end }}>{{ .Title }}</a></li>
           {{ end }}
-        </ul>
-      </details>
+        {{ end }}
+      </ul>
       {{/* Other sits below the sections and the forms rather than among them:
            it is the whole of the official site kept as reference, not somewhere
            a member reads or posts day to day. Below "Post something" it is still
            above Resources and in plain view — this orders the sidebar by how
            often a group is wanted, not by what kind of thing it holds. */}}
       {{- partial "nav-section.html" (dict "section" (site.GetPage "section" "other") "current" $page) }}
-      <details open>
-        {{/* Plain text unless the section exists. An empty href is not a link to
-             nowhere, it is a link to the current page — which reads as visited,
-             and sends anyone who follows it back where they already are. */}}
-        <summary>{{ with $resourcesSection }}<a href="{{ .RelPermalink }}">Resources</a>{{ else }}Resources{{ end }}</summary>
-        <ul>
-          {{ range hugo.Data.resources.links }}
-            <li><a rel="external" href="{{ .url }}">{{ .title }}</a></li>
-          {{ end }}
-          {{ range $resourcesSection.Pages }}
-            <li><a href="{{ .RelPermalink }}"{{ if eq $page.RelPermalink .RelPermalink }} class="is-current-anchor"{{ end }}>{{ .Title }}</a></li>
-          {{ end }}
-        </ul>
-      </details>
+      {{/* Plain text unless the section exists. An empty href is not a link to
+           nowhere, it is a link to the current page — which reads as visited,
+           and sends anyone who follows it back where they already are. */}}
+      <h2>{{ with $resourcesSection }}<a href="{{ .RelPermalink }}">Resources</a>{{ else }}Resources{{ end }}</h2>
+      <ul>
+        {{ range hugo.Data.resources.links }}
+          <li><a rel="external" href="{{ .url }}">{{ .title }}</a></li>
+        {{ end }}
+        {{ range $resourcesSection.Pages }}
+          <li><a href="{{ .RelPermalink }}"{{ if eq $page.RelPermalink .RelPermalink }} class="is-current-anchor"{{ end }}>{{ .Title }}</a></li>
+        {{ end }}
+      </ul>
     </details>
   </nav>
