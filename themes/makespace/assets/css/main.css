@@ -237,9 +237,10 @@ main {
 }
 
 footer {
-  /* The accent again, as a rule the width of the window: it closes the page the
-     way the masthead opens it. */
-  border-top: calc(var(--space) / 2) solid var(--color-accent);
+  /* Makespace orange, as a rule the width of the window: it closes the page in
+     the brand colour the way the masthead band opens it. Decoration carrying no
+     text, which is the only place that orange is usable. */
+  border-top: calc(var(--space) / 2) solid var(--ds-colour-makespace-orange);
   background-color: var(--color-sunk);
   padding-block: calc(var(--space) * 2);
 }

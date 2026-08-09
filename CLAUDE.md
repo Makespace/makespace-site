@@ -550,7 +550,8 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
   re-checking it.
 - **The page is three full-width bands, each wrapping its contents in a `.width` element**: the
   masthead (the logo, on the bond band), the page itself (navigation beside `main`), and the footer
-  (provenance and site line, on a quiet grey under an accent rule). That split is the whole trick —
+  (provenance and site line, on a quiet grey under a rule in Makespace orange). That split is the
+  whole trick —
   the band carries the colour edge to edge while the `.width` inside it holds a centred, capped
   column, so the logo, the first word of the text and the footer all share a left edge. `--width`
   sets how wide that column may get. The masthead logo is flattened to a white silhouette with
