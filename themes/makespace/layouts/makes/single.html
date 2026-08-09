@@ -14,41 +14,7 @@
 
   {{ .Content }}
 
-  <div>
-    <button class="needs-js" onclick="shareContent()">Share</button>
-  </div>
-
-  <script>
-    async function shareContent() {
-      if (!navigator.share) {
-        return;
-      }
-      try {
-        const data = {
-          title: '{{ .Title }}',
-          url: window.location.href
-        };
-        {{- $name := "" }}
-        {{- $image := false }}
-        {{- with .Params.images }}
-          {{- $name = index . 0 }}
-          {{- $image = partial "photo.html" $name }}
-        {{- end }}
-        {{- with $image }}
-        // Share the resized copy, which is the one the page publishes; a page
-        // without a usable photo still shares its title and URL.
-        {{- $shared := .Resize "1000x" }}
-        const imageResponse = await fetch('{{ $shared.RelPermalink }}');
-        const imageBlob = await imageResponse.blob();
-        data.files = [new File([imageBlob], '{{ $name }}', { type: imageBlob.type })];
-        {{- end }}
-
-        await navigator.share(data);
-      } catch (error) {
-        console.error('Error sharing:', error);
-      }
-    }
-  </script>
+  {{ partial "share-button.html" . }}
 
   {{ partial "terms.html" (dict "taxonomy" "tags" "page" .) }}
   {{ partial "license.html" . }}

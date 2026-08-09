@@ -9,7 +9,3 @@ params:
     # baseof.html: a page without `data-pagefind-body` is not indexed at all.
     searchIgnore: true
 ---
-
-Searches this site: the makes, the photos, the writeups and the index of the official site under
-Other. Note that an Other page here is usually a summary with a link to the official site, so
-what is searched is the summary rather than the page it points at.

@@ -301,6 +301,67 @@ nav details {
   margin-bottom: var(--space);
 }
 
+/* Below the breakpoint the navigation stacks above the page, where open it is a
+   screenful of links between the masthead and the first word of the text. So
+   the whole sidebar is inside one more disclosure, closed to start with: a
+   phone gets a "Menu" bar the width of the page and the article beneath it.
+
+   The bar is drawn like the site's own controls — 2px, square, the colour ds
+   gives an input's border — because that is what everything else that can be
+   clicked here looks like.
+
+   Two things it has to undo. `width` is `auto` because ds.elements.css sizes
+   every `summary` at `fit-content`, which for a bordered bar means a box the
+   width of the word "Menu" rather than of the page. And the arrow is ds's own,
+   an absolutely positioned `::before` at `left: 0` — that is the inner edge of
+   the border here, so it is moved in by the same padding as the text and the
+   text moved past it by ds's own 25px marker gutter. Keeping that arrow is the
+   point: it is the only thing that says whether the menu is open or shut. */
+.nav-menu > summary {
+  width: auto;
+  padding: var(--space) var(--space) var(--space) calc(var(--space) + 25px);
+  border: 2px solid var(--ds-input-border-colour);
+  font-weight: bold;
+}
+
+.nav-menu > summary::before {
+  left: var(--space);
+}
+
+.nav-menu[open] > summary {
+  margin-bottom: var(--space);
+}
+
+/* Above the breakpoint the disclosure is not a control at all: there is a
+   column for the navigation to sit in, so the summary goes and the contents
+   stand open whatever the reader last did to them on a narrow window. The
+   markup cannot say that — `open` is an attribute, and CSS does not set
+   attributes — so the closed state has to be undone from here.
+   `content-visibility: hidden` on `::details-content` is where a browser keeps
+   it, and that pseudo-element is the only part of the mechanism an author
+   stylesheet can reach.
+
+   The `@supports` is the safety of it, not decoration. Where the pseudo-element
+   is not understood the contents cannot be revealed, so the summary must stay:
+   a wide window then gets the same "Menu" bar a phone does, which is navigation
+   that needs a click rather than navigation that cannot be opened at all.
+   Hiding the summary unconditionally is the version of this that loses the
+   sidebar entirely on an older browser.
+
+   Same 769px as the two columns, written out again because a media query cannot
+   read `--breakpoint`; all three copies change together. */
+@supports selector(::details-content) {
+  @media (min-width: 769px) {
+    .nav-menu > summary {
+      display: none;
+    }
+
+    .nav-menu::details-content {
+      content-visibility: visible;
+    }
+  }
+}
+
 nav summary {
   cursor: pointer;
 }
@@ -660,6 +721,15 @@ form.submit-make button {
   margin-top: calc(var(--space) * 1.5);
   font: inherit;
   align-self: flex-start;
+}
+
+/* The Share button is a block of its own, sitting between the page's words and
+   the licence note. Everything around it — ds's paragraphs, the licence — sets
+   a bottom margin and no top one, so without this the button rests directly on
+   the licence badge with nothing between them. `--space` is ds's own paragraph
+   spacing, so the button keeps the rhythm of the text above it. */
+.share {
+  margin-bottom: var(--space);
 }
 
 .license-badge {

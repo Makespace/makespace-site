@@ -203,6 +203,13 @@ that has not been uploaded warns and is skipped, an unreachable bucket fails the
 served from this site rather than creativecommons.org, so nobody is tracked for reading a page.
 Being SVGs they are published as-is; 120×42 is their native size.
 
+**The badge is not a link, and its `alt` is empty**, for the reason the footer logo is not a link:
+the sentence beside it already links the same URL, and two links to one place are two identical
+entries in a screen reader's links list. It *was* a link, which had a second, visible cost — the
+badge is `display: block`, so the `[ext]` marker `main.css` puts after an external link had no text
+to follow and wrapped onto the line below, orphaning a `[ext]` in front of "The words and photos on
+this page…". Anything that makes it a link again brings that marker back.
+
 Putting them there is a one-off, and needs Tigris write credentials:
 
 ```sh
@@ -268,16 +275,24 @@ than it used to be. Fetched originals are cached in Hugo's `getresource` filecac
 `:cacheDir`, which in the container is the same `/cache` mount the resized images use — so CI's
 cache dance covers downloads and encodes together.
 
-Three things go through `_partials/photo.html`: the home page quilt, `_partials/photo-gallery.html`
-(the photo grid on a make, a photo post or a writeup, and the share button on a make), and the
-`{{< image name="..." >}}` shortcode for dropping a photo part-way through a page's markdown.
-Anything else that wants a bucket photo should use it too.
+Four things go through `_partials/photo.html`: the home page quilt, `_partials/photo-gallery.html`
+(the photo grid on a make, a photo post or a writeup), `_partials/share-button.html` (the photo it
+attaches to a share), and the `{{< image name="..." >}}` shortcode for dropping a photo part-way
+through a page's markdown. Anything else that wants a bucket photo should use it too.
 
 **The grid itself is one partial for all three sections.** `photo-gallery.html` takes the page and
 reads `params.images`, so a make, a photo post and a writeup render their photos identically; the
 three templates carried three copies of that markup until this existed, which is three places to
 fix anything wrong with it. It resolves the whole list before drawing anything, so a page whose
 photos are all still missing from the bucket renders no grid at all rather than an empty one.
+
+**The share button is one partial for the same three sections**, `_partials/share-button.html`,
+which takes the page and calls `navigator.share` with its title, its URL and the first of its
+photos. What it attaches is the resized copy the page already publishes, not the original — nothing
+publishes an original — and a page whose photos are all still missing from the bucket, or a writeup
+that has none, shares title and URL alone. It only ever offers the first photo: the Web Share API
+takes a list, but a phone's share sheet handed a dozen images is a different feature from a share
+button. The button carries `needs-js` because `navigator.share` is the whole of what it does.
 
 **The grid is a [PhotoSwipe](https://photoswipe.com/) album** (5.4.4, in `_partials/photoswipe.html`
 with its stylesheet in `_partials/head/photoswipe-css.html`). Every tile is an anchor to a larger
@@ -553,6 +568,24 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
 - "Post something" has a plain-text heading because no section page sits behind it; "Resources"
   links to a `resources` section that does not exist, so its `href` renders empty — `site.GetPage`
   returns nil there and Hugo tolerates it silently.
+- **Below the breakpoint the whole sidebar folds into one more disclosure, "Menu", closed.** The
+  navigation stacks above the page on a narrow window, where open it is a screenful of links between
+  the masthead and the first word of the text. The markup says closed, because a phone is the case
+  that needs it and CSS cannot set an attribute; above the breakpoint `main.css` hides the summary
+  and forces the contents back open with **`content-visibility: visible` on `::details-content`** —
+  the only part of a closed `details` an author stylesheet can reach.
+
+  That rule is wrapped in `@supports selector(::details-content)`, and the guard is the safety of it
+  rather than politeness: where the pseudo-element is not understood the contents cannot be
+  revealed, so the summary has to stay and a wide window gets the same "Menu" bar a phone does.
+  Hiding the summary unconditionally is the version that loses the sidebar entirely on an older
+  browser.
+
+  The bar undoes two things ds does to every `summary`: `width: fit-content`, which for a bordered
+  bar means a box the width of the word rather than of the page, and the arrow — an absolutely
+  positioned `::before` at `left: 0`, which is hard against the border here, so it is moved in by
+  the same padding as the text. Keeping that arrow is the point, since it is the only thing saying
+  whether the menu is open or shut.
 - **`--sidebar` is a fixed 18rem, not `auto`.** An auto track is sized by whatever the longest link
   in it happens to be, so the navigation column — and with it the left edge of the text beside it —
   moved from page to page as groups opened, closed and changed contents. 18rem is set from the
@@ -656,7 +689,8 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
   is served from — `hugo server`, the Fly machine, or the domain when it moves.
 - `layouts/_markup/render-link.html` adds `rel="external"` to any absolute link in markdown.
 - Elements needing JavaScript get `class="needs-js"`; `_partials/head.html` hides them via a
-  `<noscript>` style block. The only current user is the Web Share button in `makes/single.html`.
+  `<noscript>` style block. The only current user is the Web Share button in
+  `_partials/share-button.html`.
 - **CSS is five files under `themes/makespace/assets/css/`**, `@import`ed by `main.css` in this
   order and bundled into one stylesheet by **`css.Build`** in `_partials/head/css.html`:
 
