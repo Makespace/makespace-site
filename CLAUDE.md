@@ -120,6 +120,13 @@ rather than below.
 `layouts/photos/single.html` and `layouts/writeups/single.html` render the results; neither section
 exists until something is merged into it.
 
+**A field that is not `required` says `(optional)` in its label**, following GDS's
+[question pages pattern](https://design-system.service.gov.uk/patterns/question-pages/): most fields
+are required, so marking the few that are not is shorter than marking the rest, and it puts the fact
+where someone reading the label finds it rather than in hint text they may skip. That makes the
+label and the `required` attribute two spellings of the same thing — change one and change the
+other. The hint below then says what the field is *for*, never that it is optional again.
+
 **The file inputs are enhanced with [Dropzone](https://www.dropzone.dev/), which never uploads
 anything.** It is used purely as a picker: `assets/js/dropzone-init.js` copies whatever it collects
 into the form's own `<input type="file">` and the form posts normally. Letting Dropzone POST for
@@ -240,8 +247,8 @@ them off fixing the wrong thing.
 
 ## Photos live in object storage, not git
 
-Photos live in the Tigris (Fly.io) bucket `makespace-site-content`, which is **public**: objects are
-readable by anyone at `https://makespace-site-content.fly.storage.tigris.dev/<name>`, though
+Photos live in the Tigris (Fly.io) bucket `makespace-content`, which is **public**: objects are
+readable by anyone at `https://makespace-content.fly.storage.tigris.dev/<name>`, though
 anonymous bucket *listing* is still denied. Nothing is synced to disk. Content front matter
 references photos by bare filename (`params.images: ["8748039701.jpg"]`) and
 `_partials/photo.html` turns that into a `resources.GetRemote` against `params.photoBaseURL` from
@@ -266,8 +273,37 @@ The partial treats the two failure modes differently, and the distinction is the
 
 That second rule has teeth. Immediately after the bucket was switched to public some edges still
 answered 403 while others answered 404, and builds failed until it propagated — a minute or two.
-`fly storage status makespace-site-content` shows the flag; `curl -o /dev/null -w '%{http_code}'`
+`fly storage status makespace-content` shows the flag; `curl -o /dev/null -w '%{http_code}'`
 against any missing key tells you what the edge actually thinks.
+
+**One `curl` is not enough to tell you it has propagated**, and this is the part that wastes time:
+during the switch, edges disagree, so a single request that returns 200 proves nothing about the
+next one. Immediately after `makespace-content` was made public, ten requests for the same key came
+back 200 six times and 403 four times, while the build — which fetches each photo once and treats
+one 403 as fatal — kept failing. Loop the check until *every* request agrees before rebuilding:
+
+```sh
+for i in $(seq 1 15); do curl -so /dev/null -w '%{http_code}\n' "$url"; done | sort -u
+```
+
+Then, once the edges do agree, **the build fails one more time and needs `--ignoreCache` once to
+clear it**: Hugo's `getresource` cache has stored the 403s from the builds that ran during the
+switch, and that cache never expires. Both failures print the same message, and the build *time*
+is what tells them apart — ~60ms is a cached failure, ~500ms means it really refetched and the edge
+really said no. One `hugo --gc --minify --ignoreCache` refetches and rewrites the cache with the
+successes, after which the plain command is clean again.
+
+Worth knowing for CI, which runs the plain command: the `getresource` cache lives under `:cacheDir`,
+the same `/cache` mount `buildkit-cache-dance` carries between runs, so a cached 403 would survive
+into later builds there too.
+
+The bucket name is written in three places that must agree: `params.photoBaseURL` in `hugo.toml`,
+which is what the build reads; the `BUCKET_NAME` default in `main.go`, which is what the submission
+form writes to; and `data/licenses.toml`'s badge keys, which are relative to the same bucket. An
+older bucket, `makespace-site-content`, still exists and still holds the photos of the makes that
+were removed in `ccbf1a6`; nothing in the site references it. The `makespace-site-content` strings
+left in `storage_test.go` and `upload_test.go` are fixtures each test compares against itself, not
+configuration.
 
 `assets/` is no longer part of the build at all. It stays in `.gitignore` so stray photos cannot be
 committed. `resources/` (Hugo's resized derivatives) is gitignored too and regenerates on demand; it
@@ -355,12 +391,49 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
 - "Post something" has a plain-text heading because no section page sits behind it; "Resources"
   links to a `resources` section that does not exist, so its `href` renders empty — `site.GetPage`
   returns nil there and Hugo tolerates it silently.
-- **The footer is four columns** (`_partials/footer.html`): the page's provenance, the logo, the
-  Resources links, and Makespace's contact details. The logo stands where the words "Makespace."
-  used to, and is deliberately *not* a link — the masthead logo already goes home, and two links to
-  the same place put two identical entries in a screen reader's links list. The columns are
-  `repeat(auto-fit, minmax(12rem, max-content))`, so the row reflows to three or two across as the
-  window narrows rather than holding four and then dropping straight to one.
+- **The footer is a four-column grid** (`_partials/footer.html`): the page's provenance, the
+  Resources links, where Makespace is and how to reach it, with the logo in the top right and the
+  licence note across the foot. The logo stands where the words "Makespace." used to, and is
+  deliberately *not* a link — the masthead logo already goes home, and two links to the same place
+  put two identical entries in a screen reader's links list. It sits in the markup after the columns
+  of words, where a reader meets it, and is *placed* into the corner by the grid rather than flowed
+  there, so the visual order costs nothing in reading order.
+
+  The tracks are named explicitly, `repeat(3, minmax(min-content, max-content))` plus a flexible
+  fourth. That is deliberate, and the two grids it is not are both failures this has already had.
+  It was `repeat(auto-fit, minmax(12rem, max-content))` and the fifth column wrapped under a hand's
+  depth of blank space; tune the minimum down and `management@makespace.org`, one unbreakable
+  257px word, overflows instead. No value works, because an auto-repeat track may not be sized
+  intrinsically — a rule of the grid spec that applies *only* to auto-repeat, which is why naming
+  the tracks steps around it. Then it was flex, which sizes from content but cannot put a thing in
+  a corner. **The fourth track's minimum is `min-content`, not the `0` a bare `1fr` implies**, and
+  that floor is load-bearing: left flexible from zero the logo measures 0×0 at the 769px
+  breakpoint — not clipped, not wrapped, silently absent — because the three columns of words take
+  the row. For the floor to hold, `.footer-logo img` must also opt out of the site-wide
+  `img { max-width: 100% }`: a percentage max-width makes an image's min-content contribution zero
+  (it can always scale down, so it always fits), which hands the track a floor of nothing. Both
+  halves are needed; removing either brings the vanishing logo back.
+
+  **The whole footer is one size, `0.9rem`, set once on `.footer-columns`**, with headings differing
+  from the words beneath them by weight alone — which is what `Published` and its date already did,
+  and now what the rest matches. It is smaller than the page's own text on purpose: the footer is
+  furniture and should read as quieter. Inheriting that size is not enough on its own, because the
+  ds element layer gives `p` and `ul` sizes of their own (1rem, and 1.1875rem from the desktop
+  breakpoint) and an element told what size to be does not inherit one — so `.footer-columns
+  :where(p, ul, ol)` sets those back to `inherit`. Those two tags are the only ones ds sizes in
+  here; the links, list items and spans were all 19px purely by inheriting from them.
+- **The repository is licensed twice** — `LICENSE.md` at the root, with the full texts under
+  `LICENSES/`. Code is Apache-2.0, content CC BY-NC-SA 4.0, and three things are carved out: the
+  logo and trademarks (reserved, and licensed in the branding repo), the three `ds.*.css` files
+  (MIT, Crown Copyright, from govuk-frontend), and any page carrying its own `params.license`.
+  The footer says the same in a sentence, so the answer is on the page and the file is for the
+  exceptions — which means **the "except where noted" clause is load-bearing**: a member's page
+  prints its own licence through `license.html`, and without that clause the footer would contradict
+  it. Both licence texts are committed rather than linked, because Apache §4 and the MIT notice each
+  require the terms to travel with what they cover.
+- **The repository URL is `params.repoURL`**, read by `pageinfo.html` for the commit and edit links
+  and by the footer for the licence note. It was a literal in `pageinfo.html` when it had one user;
+  a second copy is how two URLs drift apart with neither looking wrong.
 - **Contact details come from `data/contact.toml`**, sourced from
   <https://web.makespace.org/contact-us/>, which is the page members are pointed at and therefore
   the one to trust if the two disagree. Two things about the markup are load-bearing. The block is
@@ -368,8 +441,10 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
   article — not a general-purpose element for postal addresses — and browsers italicise it by
   default, which `main.css` undoes. And the telephone link **needs `| safeURL`**: Go's html/template
   trusts only http, https and mailto in an `href` and silently rewrites anything else to
-  `#ZgotmplZ`, so a `tel:` link is dead without it. At 320px the contact column needs 257px of the
-  290px available — the tightest thing in the footer, and a longer email address would overflow it.
+  `#ZgotmplZ`, so a `tel:` link is dead without it. At 320px `management@makespace.org` is 200px of
+  the 265px column — the tightest thing in the footer, and a longer address would overflow it. It
+  was 257px before the footer went down to `0.9rem`, so the margin is more comfortable than it was,
+  but it is still the number that decides how narrow the footer can be.
 - **Resources appear twice, in the sidebar and in the footer**, so they are reachable from the
   bottom of a long page without scrolling back up. Both read `data/resources.toml`; add a link
   there rather than to either template, because a URL written out twice eventually differs in the
@@ -458,10 +533,15 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
   `.min`. It is **127 KB** (16.6 KB gzipped, 13.5 KB brotli), and note the Go server does no
   compression at all today, so the uncompressed figure is what visitors actually download.
 
-- **Makespace orange is `#ff6900` and is not the brand colour in ds terms.** At 2.89:1 on white it
+- **Makespace orange is `#f25826` and is not the brand colour in ds terms.** At 3.39:1 on white it
   can be neither text on the page nor a ground for white text, so it lives in the palette as
   `--ds-colour-makespace-orange` for decoration only, alongside `--ds-colour-makespace-green`
-  (`#93bc08`). `--color-accent` is `#c14a00`, a dark in the same hue family, and it is dark because
+  (`#89c541`). Both are sampled from the logo artwork in `Makespace/Branding` rather than named from
+  memory — they were `#ff6900` and `#93bc08` until the masthead band needed to match the drawing, and
+  neither of those is in the logo. The masthead band is painted in them, so **these two values and
+  the two fills in `static/img/bond.svg` are one decision written twice**: change one without the
+  other and a seam appears across the masthead.
+  `--color-accent` is `#c14a00`, a dark in the same hue family, and it is dark because
   ds's `--ds-brand-colour` — which it feeds — has to work in both directions: `ds-button--inverse`
   paints it as text on white, while the interruption panel, notification banner and inverse service
   navigation paint white text on it. The link colour (`#a84300`) is a shade darker again — the
@@ -469,13 +549,47 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
   `site.tokens.css` is contrast-checked with the ratio noted beside it; changing one means
   re-checking it.
 - **The page is three full-width bands, each wrapping its contents in a `.width` element**: the
-  masthead (the logo, on accent orange), the page itself (navigation beside `main`), and the footer
+  masthead (the logo, on the bond band), the page itself (navigation beside `main`), and the footer
   (provenance and site line, on a quiet grey under an accent rule). That split is the whole trick —
   the band carries the colour edge to edge while the `.width` inside it holds a centred, capped
   column, so the logo, the first word of the text and the footer all share a left edge. `--width`
   sets how wide that column may get. The masthead logo is flattened to a white silhouette with
-  `filter: brightness(0) invert(1)`, because the logo is orange and green on transparency and its
-  orange half would otherwise vanish into the band; it stays full colour everywhere else.
+  `filter: brightness(0) invert(1)`, because the logo is orange and green on transparency and the
+  band under it is painted in those same two colours, so left alone it would vanish into its own
+  ground; it stays full colour everywhere else.
+- **The masthead band is `static/img/bond.svg`, a brick bond that walks into a honeycomb** — flat
+  orange, the drawing, then flat green. Only the middle is a file: the ends are paint, so the band
+  runs edge to edge at any width while the drawing is never repeated and never scaled. The join is
+  silent because the drawing's own ends are already flat — its white mortar fades to nothing by x=0
+  and x=1600, no orange tile is drawn past x≈1172, and the last 24px are green tail.
+
+  Four things about it are load-bearing.
+
+  It is authored at 1:1 pixels with `preserveAspectRatio="none"`, so **its 80px height must be the
+  band's height or the tiles squash.** 80px is what `padding-block` and the logo already come to,
+  which is the only reason `background-size` may say `100%` rather than a number.
+
+  **A percentage in `background-position` is not what it is anywhere else**: it offsets by
+  (box − image) × the percentage, so `50%` centres the image rather than pushing it half the box
+  across. The first attempt wrote the band's opening edge as a plain left offset and it landed at
+  135px on every window, under the logo instead of past it. It is now written from the centre out,
+  with `--band-width / 2` undoing the image half the percentage has already taken off, and the two
+  arms of the `max()` meet exactly at a window of `--width`.
+
+  **The ground under the drawing is a hard-stop gradient at 50%, not a sized flat.** The drawing is
+  opaque and always covers the centre, so where the two halves meet is never seen — which means the
+  opening edge is written once, in `background-position`, instead of once there and once as a width.
+  Percentages mean different things to those two properties, so a second copy would have to be a
+  different expression for the same edge.
+
+  And **`css.Build` needs `externals`** for the `url()` to survive: esbuild treats it like an
+  `@import`, something to resolve on disk, and a site-absolute path is not on disk relative to the
+  CSS — so the whole build fails with `Could not resolve "/img/bond.svg"` rather than the URL
+  passing through.
+
+  The drawing takes 1600px to complete, which is wider than the space it gets on a laptop: below
+  about 1440px the right edge is a crop rather than the flat green tail. That is inherent to the run
+  the SVG was exported at, and re-exporting a shorter one is the only way to change it.
 - **The stylesheet is intentionally almost empty**, so that a member who wants to style the site
   properly has room to. It declares variables in `:root` — colours, font stack, `--space`,
   `--sidebar`, `--width` — and then only lays out what would be unusable without it: the bands and

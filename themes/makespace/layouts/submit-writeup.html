@@ -15,16 +15,15 @@
     <input id="title" name="title" type="text" maxlength="120" required
            placeholder="Bike maintenance workshop">
 
-    <label for="slug">Short name</label>
-    <input id="slug" name="slug" type="text" maxlength="80"
-           placeholder="bike-maintenance-workshop" autocomplete="off" spellcheck="false">
-    <p class="field-help">Optional. Names the page's address and its photos. Left blank, it comes
-      from the title above.</p>
-
     <label for="body">The writeup</label>
     <textarea id="body" name="body" rows="12" maxlength="5000" required
               placeholder="What happened, who came, what you would do differently."></textarea>
     <p class="field-help">Markdown works here.</p>
+
+    <label for="photos">Photos (optional)</label>
+    <input id="photos" name="photos" type="file" accept="image/jpeg,image/png" multiple>
+    <p class="field-help">Up to 8 photos, 20&nbsp;MB each, JPEG or PNG. Location data is removed
+      before anything is published.</p>
 
     <label for="license">Licence for this post</label>
     <select id="license" name="license" required>
@@ -35,10 +34,11 @@
     <p class="field-help">This covers the writeup and any photos on the page. It says nothing about
       what the event was about.</p>
 
-    <label for="photos">Photos</label>
-    <input id="photos" name="photos" type="file" accept="image/jpeg,image/png" multiple>
-    <p class="field-help">Optional, up to 8, 20&nbsp;MB each, JPEG or PNG. Location data is removed
-      before anything is published.</p>
+    <label for="slug">Short name (optional)</label>
+    <input id="slug" name="slug" type="text" maxlength="80"
+           placeholder="bike-maintenance-workshop" autocomplete="off" spellcheck="false">
+    <p class="field-help">Names the page's address and its photos. Left blank, it comes
+      from the title above.</p>
 
     <label for="codeword">Codeword</label>
     <input id="codeword" name="codeword" type="text" required autocomplete="off"

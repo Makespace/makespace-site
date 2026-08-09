@@ -119,11 +119,19 @@
      --color-sunk, a shade stronger than the ds default's own 1.96:1. */
   --ds-surface-border-colour: #d99b6c;
 
-  /* The two real brand colours, added to the ds palette. Neither is usable as
-     text on white or as a ground for white text — orange is 2.89:1 and green
-     2.23:1 — so they are here for decoration and nothing else: a band, a rule,
-     a fill behind a mark. Both clear 3:1 against the text colour (6.78:1 and
-     8.80:1), so dark text on either is fine. */
-  --ds-colour-makespace-orange: #ff6900;
-  --ds-colour-makespace-green: #93bc08;
+  /* The two real brand colours, added to the ds palette. Both are sampled from
+     the logo artwork in Makespace/Branding rather than named from memory, and
+     the masthead band is drawn in them — so these two values and the two fills
+     in `static/img/bond.svg` are the same decision written twice, and changing
+     one without the other puts a seam across the masthead.
+
+     Neither is usable as text on white or as a ground for white text — orange
+     is 3.39:1 and green 2.07:1 — so they are here for decoration and nothing
+     else: a band, a rule, a fill behind a mark. Both clear 3:1 against the text
+     colour (5.78:1 and 9.45:1), so dark text on either is fine. The orange also
+     clears 3:1 against white (3.39:1), which is what lets the white logo
+     silhouette stand on it and still meet non-text contrast; the green does
+     not, and nothing white is put on it. */
+  --ds-colour-makespace-orange: #f25826;  /* 3.39:1 on white, 5.78:1 under text */
+  --ds-colour-makespace-green: #89c541;   /* 2.07:1 on white, 9.45:1 under text */
 }

@@ -131,20 +131,85 @@ img {
   padding-inline: var(--space);
 }
 
+/* The masthead band is a brick bond walking into a honeycomb: flat orange, the
+   drawing, then flat green. Only the middle is a file — the two ends are paint,
+   so the band runs edge to edge at any window width while the drawing itself is
+   never repeated and never scaled.
+
+   The join is silent because the drawing's own ends are already flat. Its white
+   mortar fades to nothing by x=0 and x=1600, no orange tile is drawn past
+   x≈1172, and the last 24px are green tail — which is why the two flats must be
+   the drawing's own two colours exactly, and not the accent the band used to
+   be. Change either and a seam appears where the file meets the paint.
+
+   `bond.svg` is authored at 1:1 pixels and carries `preserveAspectRatio="none"`,
+   so its 80px height has to be the band's height or the tiles squash. 80px is
+   what the padding and the logo below already come to, and that agreement is
+   the only reason `background-size` is allowed to say `100%` rather than a
+   number: if `--space` changes, the band and the drawing change together. */
 header {
-  background-color: var(--color-accent);
+  /* The logo is 2000x1413 and its height is set below, so its width is that
+     height times the aspect — stated rather than measured, because CSS cannot
+     ask an image how wide it came out. */
+  --logo-height: calc(var(--space) * 3);
+  --logo-width: calc(var(--logo-height) * 2000 / 1413);
+
+  /* The drawing begins past the logo: the `.width` padding, the logo, a gap.
+     Below `--width` that is the whole of it, because `.width` is then flush
+     against the window; above it, the column is centred and the drawing has to
+     travel with it. */
+  --band-width: 1624px;
+  --band-floor: calc(var(--space) + var(--logo-width) + var(--space) * 1.5);
+
   color: var(--color-on-accent);
   padding-block: calc(var(--space) / 2);
+
+  background-image:
+    url('/img/bond.svg'),
+    /* The ground under the drawing. It is only ever seen at the two ends —
+       the drawing is opaque and always covers the middle — so where the two
+       halves meet does not matter, and 50% is the one place guaranteed to be
+       under the drawing at every width. Saying it this way means the edge the
+       band opens on is written once, in `background-position` below, instead
+       of once there and once as a width here: percentages mean different
+       things to those two properties, so the second copy would have to be a
+       different expression for the same edge. */
+    linear-gradient(
+      to right,
+      var(--ds-colour-makespace-orange) 50%,
+      var(--ds-colour-makespace-green) 50%
+    );
+  background-repeat: no-repeat;
+
+  /* A percentage in `background-position` is not what it is elsewhere: it
+     offsets by (box − image) × the percentage, so `50%` centres the image
+     rather than pushing it half the box across. That is the anchor wanted
+     anyway — the band is centred exactly as `.width` is — so the offset is
+     written from the centre out, and `--band-width / 2` undoes the image half
+     that the percentage has already taken off.
+
+     The two arms of the `max()` meet where they should and not by arithmetic
+     luck: at a window exactly `--width` wide the column is flush with the
+     edges, which is the same thing the floor describes. */
+  background-position:
+    max(
+      var(--band-floor),
+      calc(50% + var(--band-width) / 2 - var(--width) / 2 + var(--band-floor))
+    ) top,
+    left top;
+  background-size: var(--band-width) 100%, 100% 100%;
 }
 
 header img {
   display: block;
-  height: calc(var(--space) * 3);
+  height: var(--logo-height);
   width: auto;
-  /* The logo is orange and green on transparency, so on an orange band its
-     orange half would simply disappear. This flattens it to a white silhouette
-     — the mark and wordmark keep their shape, and only in the masthead: the
-     logo is still itself everywhere else it is used. */
+  /* The logo is orange and green on transparency, and the band under it is now
+     painted in those same two colours — so left to itself it would not merely
+     be hard to read, it would vanish into its own ground. This flattens it to a
+     white silhouette, which clears 3:1 on the orange; the mark and wordmark keep
+     their shape, and only in the masthead: the logo is still itself everywhere
+     else it is used. */
   filter: brightness(0) invert(1);
 }
 
@@ -266,59 +331,126 @@ ul.byline > li:not(:first-child)::before {
 
 /* The footer ---------------------------------------------------------------*/
 
-/* Five columns: where the page came from, the logo, the resource links, where
-   Makespace is, and how to reach it. Stacked here, laid in a row below.
+/* Six things: where the page came from, the resource links, where Makespace is,
+   how to reach it, the logo, and the licence note. One column here, a grid of
+   four below.
 
-   Flex rather than the grid this used to be, and the reason is what happened
-   when the fifth column was added. `repeat(auto-fit, minmax(<length>, ...))`
-   decides how many columns to lay down from that fixed minimum, which knows
-   nothing about the content: five 12rem minima plus their gaps came to more
-   than `--width`, so the last column wrapped onto a second row — and sat under
-   a hand's depth of blank space, because the row above was as tall as the
-   provenance column beside it. Tune the minimum down until five fit and the
-   opposite failure appears: `management@makespace.org` is a single unbreakable
-   word 257px wide, and a track narrower than that overflows it. An auto-repeat
-   track may not be sized intrinsically — that is a rule of the grid spec, not
-   an oversight — so no value of that minimum satisfies both ends.
+   A grid rather than the flex row this was, because two of the six have a place
+   rather than a turn — the logo belongs in the top right corner and the licence
+   note across the foot — and a place is what a grid can express and a flex line
+   cannot. Reordering flex items would have meant `order`, which moves the box
+   and leaves the reading order where it was.
 
-   Flex items are sized from their content and wrap when the line is full, so
-   the question does not arise: a column is never narrower than its longest
-   word, and one is added or removed without a number here needing to change.
-   Do not add `min-width: 0` to the items; the automatic minimum size is
-   exactly the min-content floor being relied on. */
+   The grid this replaces failed, and it is worth knowing why it does not fail
+   again. That one asked for `repeat(auto-fit, minmax(12rem, max-content))`,
+   which decides how many columns to lay down from a fixed minimum that knows
+   nothing about the content: five 12rem minima and their gaps came to more than
+   `--width`, so the last column wrapped and sat under a hand's depth of blank
+   space. Tune the minimum down until five fit and the opposite failure appears
+   — `management@makespace.org` is one unbreakable word 257px wide, and a track
+   narrower than that overflows. No value satisfies both ends, because an
+   auto-repeat track may not be sized intrinsically; that is a rule of the grid
+   spec, and it applies only to auto-repeat. Naming the four tracks explicitly
+   steps around it entirely and lets them be intrinsic: `minmax(min-content,
+   max-content)` gives each text column its content's width when the row has
+   room, and lets it wrap down towards its longest word when it has not.
+
+   The fourth track takes what is left over, which is what puts the logo in it
+   against the right edge — but its minimum is `min-content` and not the `0` a
+   bare `1fr` would imply, and that floor is the whole of why the logo survives
+   a narrow window. Left flexible from zero it was measured at 0px wide at the
+   769px breakpoint: the three columns of words take the row, nothing is left,
+   and the logo is not clipped or wrapped but silently absent. Sized from its
+   own content the track cannot go below the logo's 75px, and the text columns
+   give up the width instead — which is the right way round, since a column of
+   text has somewhere to put what it loses and an image does not. */
 .footer-columns {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: calc(var(--space) * 2);
+  /* One size for the whole footer, set once here and inherited by everything in
+     it, rather than each block deciding for itself — which is how this came to
+     have the provenance and the licence note at one size and the three columns
+     of links between them at another. The footer is furniture: it should read
+     as quieter than the page above it, and it cannot do that while some of it
+     is the same size as the article's own text. Headings differ from the words
+     under them by weight alone, as `Published` and its date already did. */
+  font-size: 0.9rem;
+}
+
+/* Setting the size above is not enough on its own, because the ds element layer
+   gives `p` and `ul` a size of their own — 1rem, and 1.1875rem from the desktop
+   breakpoint — and an element told what size to be does not inherit one. Those
+   two are the only tags in the footer it sizes: the links, list items and spans
+   inside them were all 19px because they inherit from these. `:where()` keeps
+   the specificity at the class alone, so anything that genuinely wants its own
+   size later needs no `!important` to say so. */
+.footer-columns :where(p, ul, ol) {
+  font-size: inherit;
 }
 
 /* Same breakpoint as the page's own two columns — see the note above. The
-   gutter is narrower than the stacked gap because five columns of content plus
-   four gutters is a close-run thing inside `--width`: at a 2-gap the row is
-   about ten pixels over and the last column drops to a second line. */
+   gutter between columns is narrower than the gap between rows: four columns of
+   content and their three gutters is a close-run thing inside `--width`, while
+   rows are only kept apart enough to read as separate. */
 @media (min-width: 769px) {
   .footer-columns {
-    flex-direction: row;
-    flex-wrap: wrap;
+    grid-template-columns: repeat(3, minmax(min-content, max-content)) minmax(min-content, 1fr);
     /* Read from a common top edge whatever their heights. */
     align-items: start;
-    gap: calc(var(--space) * 1.5);
+    gap: calc(var(--space) * 2) calc(var(--space) * 1.5);
+  }
+
+  /* Placed rather than flowed: the fourth column of the first row, whatever the
+     three items beside it are. Everything else auto-flows around it — which is
+     why the contact column, arriving fifth, starts the second row. */
+  .footer-logo {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  /* The small print runs under everything, not in a column of its own. */
+  .footer-license {
+    grid-column: 1 / -1;
   }
 }
 
 .footer-logo img {
   display: block;
   height: auto;
-  max-width: 100%;
+  /* Opting out of the site-wide `img { max-width: 100% }` above, which is what
+     made the logo vanish rather than hold its column open. A percentage
+     max-width makes an image's min-content contribution zero — it can always be
+     scaled down, so it can always fit — and a track sized from its content is
+     then free to be zero wide, which at the 769px breakpoint is exactly what it
+     was: measured at 0x0, not clipped or wrapped but silently absent. Without
+     the clamp the image contributes the 75px it says it is, the track cannot go
+     below that, and the columns of words give up the width instead. Nothing is
+     lost by the exemption: this image carries its own width and height and is
+     narrower than the narrowest column the footer ever has, so the clamp had
+     nothing to do here but harm. */
+  max-width: none;
+}
+
+.footer-license p {
+  margin: 0;
+  /* Small type at the full width of the page is a long line to track back
+     along, and this is a sentence nobody is reading twice. */
+  max-width: var(--measure);
 }
 
 .footer-resources h2,
 .footer-address h2,
 .footer-contact h2 {
   /* Reads as a label on the list, not as a heading in the page's outline: the
-     footer is furniture, and its type should not compete with the article's. */
+     footer is furniture, and its type should not compete with the article's.
+     `inherit` rather than a size of its own, so these labels stay the size of
+     the words beneath them however the footer is later sized — the ds element
+     layer gives a bare `h2` something much larger, which is what is being
+     turned down here. Bold is left to it, and is the only thing marking these
+     as headings at all. */
   margin: 0 0 calc(var(--space) / 2);
-  font-size: 1rem;
+  font-size: inherit;
 }
 
 .footer-resources ul,
@@ -345,9 +477,10 @@ ul.byline > li:not(:first-child)::before {
 
 .pageinfo {
   /* Sits in the site footer, whose padding already separates it from the page,
-     so it only sets itself apart from the site's own footer text. */
+     so it only sets itself apart from the site's own footer text. Its size is
+     the footer's, set on `.footer-columns` — this block used to carry its own
+     and was the reason the footer had two. */
   margin-bottom: var(--space);
-  font-size: 0.9rem;
   /* This column carries a commit subject, which is somebody else's prose and
      can be any length at all — "Add policy pages, pointing at the old site
      until their text moves" is a real one. Sized from its content it would take

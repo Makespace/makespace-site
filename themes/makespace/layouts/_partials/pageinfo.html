@@ -15,7 +15,7 @@
   taxonomy terms, for instance. Both are guarded rather than defaulted, because
   an invented date is worse than no date.
 */ -}}
-{{- $repo := "https://github.com/Makespace/makespace-site" }}
+{{- $repo := site.Params.repoURL }}
 {{- if or (not .Date.IsZero) .GitInfo .File }}
 <div class="pageinfo">
   <dl>

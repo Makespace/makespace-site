@@ -11,15 +11,14 @@
     <input id="name" name="name" type="text" maxlength="80" required
            placeholder="Ada L">
 
-    <label for="slug">Short name</label>
-    <input id="slug" name="slug" type="text" maxlength="80"
-           placeholder="tuesday-tidy-up" autocomplete="off" spellcheck="false">
-    <p class="field-help">Optional. Names the page's address and its photos. Left blank, one is
-      made up from the date.</p>
-
-    <label for="body">Notes</label>
+    <label for="body">Notes (optional)</label>
     <textarea id="body" name="body" rows="4" maxlength="5000"
-              placeholder="Anything worth saying about them. Optional."></textarea>
+              placeholder="Anything worth saying about them."></textarea>
+
+    <label for="photos">Photos</label>
+    <input id="photos" name="photos" type="file" accept="image/jpeg,image/png" multiple required>
+    <p class="field-help">Up to 8 photos, 20&nbsp;MB each, JPEG or PNG. Location data is removed
+      before anything is published.</p>
 
     <label for="license">Licence for this post</label>
     <select id="license" name="license" required>
@@ -30,10 +29,11 @@
     <p class="field-help">This covers the photos and notes on the page, so others know what they
       may do with them. It says nothing about anything pictured.</p>
 
-    <label for="photos">Photos</label>
-    <input id="photos" name="photos" type="file" accept="image/jpeg,image/png" multiple required>
-    <p class="field-help">Up to 8 photos, 20&nbsp;MB each, JPEG or PNG. Location data is removed
-      before anything is published.</p>
+    <label for="slug">Short name (optional)</label>
+    <input id="slug" name="slug" type="text" maxlength="80"
+           placeholder="tuesday-tidy-up" autocomplete="off" spellcheck="false">
+    <p class="field-help">Names the page's address and its photos. Left blank, one is
+      made up from the date.</p>
 
     <label for="codeword">Codeword</label>
     <input id="codeword" name="codeword" type="text" required autocomplete="off"

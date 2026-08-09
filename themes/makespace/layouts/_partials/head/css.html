@@ -11,14 +11,23 @@
   is what earns the immutable caching the server gives `main.<hash>.css`. Note
   esbuild minifies in place rather than renaming, so the built file is no longer
   called `main.min.<hash>.css`; the server matches the hash, not the `.min`.
+
+  `externals` is what keeps `url('/img/bond.svg')` — the masthead band — in the
+  stylesheet. esbuild treats a `url()` the way it treats an `@import`: something
+  to resolve on disk and pull into the bundle, and a site-absolute path is not
+  on disk relative to the CSS, so the whole build fails with `Could not resolve
+  "/img/bond.svg"` rather than the URL simply passing through. Marking the path
+  external tells it to leave the reference alone, which is the behaviour a
+  browser would have given anyway: the file is served from `static/`, at the
+  path written here.
 */ -}}
 {{- with resources.Get "css/main.css" }}
   {{- if hugo.IsDevelopment }}
-    {{- with . | css.Build }}
+    {{- with . | css.Build (dict "externals" (slice "/img/*")) }}
       <link rel="stylesheet" href="{{ .RelPermalink }}">
     {{- end }}
   {{- else }}
-    {{- with . | css.Build (dict "minify" true) | fingerprint }}
+    {{- with . | css.Build (dict "minify" true "externals" (slice "/img/*")) | fingerprint }}
       <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
     {{- end }}
   {{- end }}

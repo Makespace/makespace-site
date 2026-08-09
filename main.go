@@ -117,7 +117,7 @@ func newSubmitHandler(ctx context.Context) (*submitHandler, error) {
 	// The codeword lives in the environment rather than the source because this
 	// repository is public — committing it would publish the thing it guards.
 	codeword := os.Getenv("SUBMIT_CODEWORD")
-	bucket := envOr("BUCKET_NAME", "makespace-site-content")
+	bucket := envOr("BUCKET_NAME", "makespace-content")
 	if clientID == "" || privateKey == "" || codeword == "" {
 		log.Print("submissions disabled: GITHUB_CLIENT_ID, GITHUB_PRIVATE_KEY and SUBMIT_CODEWORD are not all set")
 		return nil, nil
@@ -146,7 +146,7 @@ func newSubmitHandler(ctx context.Context) (*submitHandler, error) {
 // runUpload builds just enough of the server to put files in the bucket: no
 // GitHub App, no codeword, just the bucket credentials.
 func runUpload(ctx context.Context, slug, key string, paths []string) error {
-	bucket := envOr("BUCKET_NAME", "makespace-site-content")
+	bucket := envOr("BUCKET_NAME", "makespace-content")
 	endpoint := envOr("AWS_ENDPOINT_URL_S3", "https://fly.storage.tigris.dev")
 
 	uploader, err := newBucketUploader(ctx, bucket, endpoint, envOr("AWS_REGION", "auto"))

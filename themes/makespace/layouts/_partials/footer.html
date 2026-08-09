@@ -1,10 +1,17 @@
 {{- /*
-  The site footer, in five columns: where this page came from, the logo, the
-  links that are useful from anywhere, where Makespace is, and how to reach it.
+  The site footer: where this page came from, the links that are useful from
+  anywhere, where Makespace is, how to reach it, the logo, and what all of it is
+  licensed under.
 
       {{ partial "footer.html" . }}
 
   @context {page} . The page whose provenance the first column describes.
+
+  Source order is reading order, and the grid places two of these rather than
+  taking them in turn — the logo to the top right, the licence note across the
+  foot. So the logo sits here in the markup where a reader meets it, after the
+  columns of words and before the small print, and moves only on screens wide
+  enough to have a top right corner to move it to.
 
   The logo stands in for the wordmark that used to be here as the text
   "Makespace." — the same identity, drawn rather than spelled. It is not a link:
@@ -20,10 +27,6 @@
 {{- $resources := site.GetPage "section" "resources" }}
 <div class="footer-columns">
   {{ partial "pageinfo.html" . }}
-
-  <div class="footer-logo">
-    <img src="{{ $logo.RelPermalink }}" width="{{ math.Div $logo.Width 2 }}" height="{{ math.Div $logo.Height 2 }}" alt="Makespace" decoding="async" loading="lazy">
-  </div>
 
   {{- /* A `nav` needs a name to be worth being a landmark, and with the heading
          inside it `aria-labelledby` names it from the same words the reader
@@ -103,4 +106,33 @@
     </address>
   </div>
   {{- end }}
+
+  <div class="footer-logo">
+    <img src="{{ $logo.RelPermalink }}" width="{{ math.Div $logo.Width 2 }}" height="{{ math.Div $logo.Height 2 }}" alt="Makespace" decoding="async" loading="lazy">
+  </div>
+
+  {{- /* Two licences, because a site is two things: the words and pictures
+         someone reads, and the program that serves them. Naming both here
+         rather than only linking LICENSE.md means the answer to "may I reuse
+         this?" is on the page, and the file is for the exceptions.
+
+         "Except where noted" is not throat-clearing — it is load-bearing. A
+         member's page carries its own licence in its front matter, which
+         `license.html` prints at the foot of that page, and that licence is the
+         one that governs it. So this line must read as the default rather than
+         as a claim over everything, or it contradicts the page above it.
+
+         `rel="license"` on both, which is what the attribute is for and how a
+         machine finds them; `external` because these leave the site. The third
+         link does not carry `license`: LICENSE.md is where the exceptions are
+         written down, not itself a licence. */}}
+  <div class="footer-license">
+    <p>
+      The words and pictures here are licensed
+      <a rel="license external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+      and the code <a rel="license external" href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>,
+      except where <a rel="external" href="{{ site.Params.repoURL }}/blob/main/LICENSE.md">noted otherwise</a>.
+      The Makespace name and logo are reserved.
+    </p>
+  </div>
 </div>
