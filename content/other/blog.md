@@ -8,4 +8,4 @@ params:
     legacyUrl: 'https://web.makespace.org/blog/'
 ---
 
-The old site's blog, last posted to in January 2022.
+The official site's blog, last posted to in January 2022.

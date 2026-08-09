@@ -13,7 +13,4 @@ params:
         - 'silicon-wafer-frame-003-46476fec8c39528b714062573ca06e084cd2d5afc1a49d9c57f98e13a64379ee.jpg'
 ---
 
-A wall mount for a silicon wafer, laser cut from clear acrylic. Two rings held
-apart on machine screws trap the wafer at its rim, so nothing rests on the
-patterned face, and an engraved plaque below names what is on it: QED's RM7000,
-a MIPS IV processor made between 1998 and 2002.
+A wall mount for a silicon wafer, laser cut from clear acrylic.

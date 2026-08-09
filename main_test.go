@@ -15,7 +15,13 @@ func testSite() fstest.MapFS {
 		"makes/index.html": {Data: []byte("<h1>Makes</h1>")},
 		"logo.webp":        {Data: []byte("not really a webp")},
 		"css/main.45cbc8de152c997753d391dc4cd7a30fa6e2009f44637e8aa0cf2886226cb9d6.css": {Data: []byte("body{}")},
-		"8748039701_hu_a5d8507211c6a467.jpg":                                                {Data: []byte("not really a jpeg")},
+		"8748039701_hu_a5d8507211c6a467.jpg":                                            {Data: []byte("not really a jpeg")},
+		"pagefind/pagefind-entry.json":                                                  {Data: []byte(`{"version":"1.5.2"}`)},
+		"pagefind/pagefind-component-ui.js":                                             {Data: []byte("export default {}")},
+		"pagefind/wasm.en-gb.pagefind":                                                  {Data: []byte("not really wasm")},
+		"pagefind/index/en-gb_acc0c3e.pf_index":                                         {Data: []byte("not really an index")},
+		"pagefind/fragment/en-gb_104a5a3.pf_fragment":                                   {Data: []byte("not really a fragment")},
+		"pagefind/pagefind.en-gb_8e5361f696e86.pf_meta":                                 {Data: []byte("not really meta")},
 	}
 }
 
@@ -78,6 +84,15 @@ func TestCacheControl(t *testing.T) {
 		{"/css/main.45cbc8de152c997753d391dc4cd7a30fa6e2009f44637e8aa0cf2886226cb9d6.css", "public, max-age=31536000, immutable"},
 		{"/8748039701_hu_a5d8507211c6a467.jpg", "public, max-age=31536000, immutable"},
 		{"/logo.webp", "public, max-age=3600"},
+		// The search index is content-addressed and its manifest is not, so the
+		// two are cached differently — see pagefindIndexed. An hour on the
+		// manifest would outlive the hashes it names.
+		{"/pagefind/index/en-gb_acc0c3e.pf_index", "public, max-age=31536000, immutable"},
+		{"/pagefind/fragment/en-gb_104a5a3.pf_fragment", "public, max-age=31536000, immutable"},
+		{"/pagefind/pagefind.en-gb_8e5361f696e86.pf_meta", "public, max-age=31536000, immutable"},
+		{"/pagefind/pagefind-entry.json", "no-cache"},
+		{"/pagefind/pagefind-component-ui.js", "no-cache"},
+		{"/pagefind/wasm.en-gb.pagefind", "no-cache"},
 	} {
 		res, _ := get(t, h, http.MethodGet, tc.path)
 		if got := res.Header.Get("Cache-Control"); got != tc.want {

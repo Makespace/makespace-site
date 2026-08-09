@@ -48,6 +48,26 @@ RUN --mount=type=cache,target=/cache \
       --baseURL "${HUGO_BASEURL}" \
       --destination /public
 
+# Build the search index.
+#
+# Pagefind indexes the rendered HTML, so it cannot be part of the render: what
+# it reads is Hugo's output, which does not exist until Hugo has finished. It
+# writes an index, the WASM that searches it and the components that draw the
+# results into /public/pagefind — see themes/makespace/layouts/search.html,
+# which links those files by path because nothing else can know their names.
+#
+# --platform=$BUILDPLATFORM for the same reason as the Hugo stage: an index is
+# JSON, WASM and JavaScript, identical whatever machine ends up serving it.
+#
+# The version is pinned, and it is a version of two things at once — the index
+# format and the components that read it — so it is the whole of what has to
+# agree here. npx resolves the right prebuilt binary for the platform, which a
+# release URL would have to name.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS search
+COPY --from=build /public /public
+RUN --mount=type=cache,target=/root/.npm \
+    npx --yes pagefind@1.5.2 --site /public
+
 # The rendered site on its own, for exporting back to the host:
 #
 #   docker build --target artifact --output type=local,dest=public .
@@ -55,7 +75,7 @@ RUN --mount=type=cache,target=/cache \
 # Exporting beats `docker create` + `docker cp` here because it never loads the
 # ~500 MB Hugo toolchain image into the daemon just to read a directory out of it.
 FROM scratch AS artifact
-COPY --from=build /public /
+COPY --from=search /public /
 
 # Compile the server. Dependencies are downloaded in their own layer so editing
 # a .go file does not re-fetch the AWS SDK, and both caches are mounts: modules
@@ -83,7 +103,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 # as uid 65532, which is enough for a process that only ever reads files.
 FROM gcr.io/distroless/static-debian12:nonroot AS serve
 COPY --from=server-build /out/server /server
-COPY --from=build /public /site
+COPY --from=search /public /site
 ENV SITE_DIR=/site
 EXPOSE 8080
 ENTRYPOINT ["/server"]

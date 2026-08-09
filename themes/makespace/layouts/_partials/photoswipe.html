@@ -1,0 +1,50 @@
+{{- /*
+  PhotoSwipe, wiring the photo grid on this page up as an album.
+
+      {{ partial "photoswipe.html" . }}
+
+  Rendered by photo-gallery.html, which is the only thing that produces the
+  markup it binds to, and only on pages that have photos. Its stylesheet is a
+  separate partial pulled in from head.html, on the same condition.
+
+  Like Dropzone, the library is fetched at build time and served from this site,
+  so a visitor makes no request to a CDN. Unlike Dropzone it has no UMD build —
+  PhotoSwipe 5 ships ES modules only — which is why this is an inline module
+  script rather than two <script src> tags: the URLs it imports are
+  content-hashed and so are not known until the build runs.
+
+  The lightbox loads the viewer itself through `pswpModule`, which it will
+  dynamically import from a path if handed a string. Passing the module instead
+  means the browser resolves both URLs the same way, from this template, and
+  there is no second path to get wrong.
+*/ -}}
+{{- $version := "5.4.4" }}
+{{- $module := "" }}
+{{- $lightbox := "" }}
+{{- range $name := slice "photoswipe.esm.min.js" "photoswipe-lightbox.esm.min.js" }}
+  {{- $url := printf "https://cdn.jsdelivr.net/npm/photoswipe@%s/dist/%s" $version $name }}
+  {{- with try (resources.GetRemote $url) }}
+    {{- with .Err }}
+      {{- errorf "fetching photoswipe from %s: %s" $url . }}
+    {{- else with .Value }}
+      {{- $built := . | fingerprint }}
+      {{- if eq $name "photoswipe.esm.min.js" }}
+        {{- $module = $built.RelPermalink }}
+      {{- else }}
+        {{- $lightbox = $built.RelPermalink }}
+      {{- end }}
+    {{- else }}
+      {{- errorf "no photoswipe at %s" $url }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+<script type="module">
+  import PhotoSwipeLightbox from '{{ $lightbox }}';
+  import PhotoSwipe from '{{ $module }}';
+
+  new PhotoSwipeLightbox({
+    gallery: '.make-photos',
+    children: 'a',
+    pswpModule: PhotoSwipe,
+  }).init();
+</script>

@@ -13,18 +13,7 @@
        illustration, and there may be none at all. */}}
   {{ .Content }}
 
-  {{ with .Params.images }}
-    <div class="make-photos">
-      {{ range . }}
-        {{ with partial "photo.html" . }}
-        {{ $new := .Resize "1000x" }}
-        <div class="make-photo">
-          <img src="{{ $new.RelPermalink }}" width="{{ $new.Width }}" height="{{ $new.Height }}" alt="{{ $.Title }}" loading="lazy">
-        </div>
-        {{ end }}
-      {{ end }}
-    </div>
-  {{ end }}
+  {{ partial "photo-gallery.html" . }}
 
   {{ partial "license.html" . }}
 {{ end }}

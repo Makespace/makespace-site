@@ -8,6 +8,18 @@
 {{- if hasPrefix (string .Layout) "submit" }}
   {{ partialCached "head/dropzone-css.html" . }}
 {{- end }}
+{{- /* And PhotoSwipe's, on the pages that have photos to open. It goes before
+       the site's own stylesheet too, so main.css can settle the one thing the
+       album shares with the page — the tiles it is opened from. */}}
+{{- if .Params.images }}
+  {{ partialCached "head/photoswipe-css.html" . }}
+{{- end }}
+{{- /* Likewise Pagefind's: the search page is the only page with search on it,
+       so it is the only page that pays for the stylesheet, and it goes before
+       the site's own for the same reason. */}}
+{{- if eq (string .Layout) "search" }}
+  {{ partialCached "head/pagefind-css.html" . }}
+{{- end }}
 {{ partialCached "head/css.html" . }}
 <noscript>
   <style>

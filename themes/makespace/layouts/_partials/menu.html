@@ -16,6 +16,13 @@ Both read the same list from `data/resources.toml`; add a link there, not here.
 {{- $resourcesSection := site.GetPage "section" "resources" }}
 
   <nav>
+    {{/* Search comes first, being the thing wanted most often and by anyone who
+         does not already know where what they want lives. A plain link rather
+         than a group: there is nothing under it, and the wording is the search
+         page's own title so the two cannot drift. */}}
+    {{- with site.GetPage "/search" }}
+      <a class="nav-search{{ if eq $page.RelPermalink .RelPermalink }} is-current-anchor{{ end }}" href="{{ .RelPermalink }}">{{ .Title }}</a>
+    {{- end }}
     {{/* The sections members read and add to, in this order. */}}
     {{- range slice "makes" "photos" "writeups" }}
       {{- partial "nav-section.html" (dict "section" (site.GetPage "section" .) "current" $page) }}
@@ -32,12 +39,12 @@ Both read the same list from `data/resources.toml`; add a link there, not here.
         {{ end }}
       </ul>
     </details>
-    {{/* Governance sits below the sections and the forms rather than among
-         them: it is the whole of the old site kept as reference, not somewhere
+    {{/* Other sits below the sections and the forms rather than among them:
+         it is the whole of the official site kept as reference, not somewhere
          a member reads or posts day to day. Below "Post something" it is still
          above Resources and in plain view — this orders the sidebar by how
          often a group is wanted, not by what kind of thing it holds. */}}
-    {{- partial "nav-section.html" (dict "section" (site.GetPage "section" "governance") "current" $page) }}
+    {{- partial "nav-section.html" (dict "section" (site.GetPage "section" "other") "current" $page) }}
     <details open>
       {{/* Plain text unless the section exists. An empty href is not a link to
            nowhere, it is a link to the current page — which reads as visited,

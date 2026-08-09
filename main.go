@@ -29,6 +29,21 @@ import (
 // changes when the bytes do, so the response can be cached indefinitely.
 var fingerprinted = regexp.MustCompile(`(\.|_hu_)[0-9a-f]{16,}\.[a-z0-9]+$`)
 
+// Pagefind content-addresses the three kinds of file the search index is made
+// of, but spells it its own way: a hash after an underscore, and an extension
+// with an underscore in it (en-gb_104a5a3.pf_fragment,
+// pagefind.en-gb_8e5361f696e86.pf_meta). The hashes are shorter than Hugo's, so
+// the pattern above matches none of them.
+//
+// The rest of the bundle — pagefind-entry.json, the components, the WASM — has
+// stable names, and one of them makes the distinction matter rather than merely
+// tidy: pagefind-entry.json names the hashed files by hash, and every deploy
+// that changes any page changes those hashes. Cached for an hour, it would send
+// a returning visitor to an index that no longer exists and break search until
+// it expired. So the bundle revalidates and only the addressed parts of it do
+// not; see withCacheControl.
+var pagefindIndexed = regexp.MustCompile(`_[0-9a-f]{7,}\.pf_(fragment|index|meta)$`)
+
 func main() {
 	addr := flag.String("addr", ":"+envOr("PORT", "8080"), "address to listen on")
 	dir := flag.String("dir", envOr("SITE_DIR", "public"), "directory holding the rendered site")
@@ -178,8 +193,12 @@ func withCacheControl(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
 		switch {
-		case fingerprinted.MatchString(path):
+		case fingerprinted.MatchString(path), pagefindIndexed.MatchString(path):
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		case strings.HasPrefix(path, "/pagefind/"):
+			// The rest of the search bundle: named the same from one build to
+			// the next while its contents change, so it has to be revalidated.
+			w.Header().Set("Cache-Control", "no-cache")
 		case strings.HasSuffix(path, "/") || strings.HasSuffix(path, ".html") || strings.HasSuffix(path, ".xml"):
 			// Pages and feeds change in place on every deploy, so they have to
 			// be revalidated; Last-Modified still keeps the response a 304.

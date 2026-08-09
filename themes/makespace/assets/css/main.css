@@ -279,6 +279,70 @@ nav summary {
   font-weight: bold;
 }
 
+/* Search ------------------------------------------------------------------ */
+
+/* The one link in the sidebar that is not part of a group, so it needs the
+   spacing a `details` gets for itself — and the size, which it would otherwise
+   not have: ds.elements.css sizes `details` at 19px and everything in a group
+   inherits that, while a bare `<a>` inherits the body's 16px. Left alone the
+   first item in the navigation is the one that is a size smaller than the
+   rest. */
+.nav-search {
+  display: block;
+  margin-bottom: var(--space);
+  font-size: var(--ds-font-size-19);
+}
+
+/* Pagefind's components, told to look like the rest of the site.
+ *
+ * Two things about how this is done. It goes through the `--pf-*` custom
+ * properties Pagefind documents rather than through selectors of our own,
+ * because its stylesheet gives every rule ID-level specificity on purpose — the
+ * `:is(*, #\#)` trick at the top of that file — so a rule here would lose to it
+ * and the variables are the way in. And they are set on this wrapper rather than
+ * in site.tokens.css on `:root`, where the write-back to ds lives: Pagefind
+ * declares its defaults on `:root` too, and a value declared on a nearer
+ * ancestor wins for everything inside it whatever order the two stylesheets
+ * load in. Nothing new is decided here — every value is one of the site's own
+ * names.
+ *
+ * What is not reachable this way: the input's border is 1px where every other
+ * control on the site is 2px, since Pagefind exposes the colour and not the
+ * width. */
+.search {
+  --pf-font: var(--font-body);
+  --pf-text: var(--color-foreground);
+  --pf-background: var(--color-background);
+  --pf-text-secondary: var(--ds-secondary-text-colour);
+  --pf-text-muted: var(--ds-secondary-text-colour);
+  --pf-border: var(--ds-border-colour);
+  --pf-border-focus: var(--color-foreground);
+  --pf-hover: var(--color-sunk);
+  --pf-outline-focus: var(--color-foreground);
+
+  /* Pagefind sets the page's own text sizes aside and works in 13–16px. The
+     site's body text is 19px, so the results are put back on ds's scale rather
+     than reading as a widget dropped into the page. */
+  --pf-input-font-size: var(--ds-font-size-19);
+  --pf-result-title-font-size: var(--ds-font-size-19);
+  --pf-result-excerpt-font-size: var(--ds-font-size-16);
+  --pf-summary-font-size: var(--ds-font-size-16);
+  /* Deep enough for 19px text; the default 36px is cut for 16px. */
+  --pf-input-height: 2.5rem;
+
+  /* Nothing else on the site has a rounded corner or a shadow, and a search box
+     should not be the exception. */
+  --pf-border-radius: 0;
+  --pf-shadow-sm: none;
+  --pf-shadow-md: none;
+  --pf-shadow-lg: none;
+
+  /* An excerpt is prose and wants the same line length as prose. The rules at
+     the top of this file cap paragraphs and headings inside `main`, but results
+     are divs and would otherwise run the full width of the column. */
+  max-width: var(--measure);
+}
+
 /* Photos ------------------------------------------------------------------ */
 
 /* The home page quilt: tiles butted together with no gaps, six across. The
@@ -305,6 +369,15 @@ nav summary {
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: var(--space);
   margin-top: var(--space);
+}
+
+/* A tile is a link to the full-size photo — PhotoSwipe opens it in place, and
+   with scripting off it is an ordinary link. It holds nothing but the image, so
+   the underline ds gives every link would draw a line under the picture with no
+   text anywhere near it. */
+.make-photo {
+  display: block;
+  text-decoration: none;
 }
 
 .make-photo img {
@@ -564,7 +637,7 @@ form.submit-make button {
   margin-bottom: 0.5rem;
 }
 
-/* A policy whose text is still on the old site says so before it says anything
+/* A policy whose text is still on the official site says so before it says anything
    else. A rule down the left is enough to separate the notice from the summary
    under it without introducing a box, a colour or a corner radius that nothing
    else on the site has. */
@@ -578,7 +651,7 @@ form.submit-make button {
   content: '— ';
 }
 
-.governance-list dt {
+.other-list dt {
   /* ds sizes `p` at 19px but leaves `dt` and `dd` at the inherited 16px. The
      summary in each `dd` is a rendered paragraph, so left alone the entry's
      title comes out smaller than its own description — the hierarchy upside
@@ -593,7 +666,7 @@ form.submit-make button {
   font-weight: normal;
 }
 
-.governance-list dd {
+.other-list dd {
   margin-left: 0;
   margin-bottom: var(--space);
   max-width: var(--measure);

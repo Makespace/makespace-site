@@ -72,7 +72,13 @@
      ds point 4 (20px) is the nearest thing on its scale and is where its own
      components sit, so the two grids line up. */
   --space: var(--ds-spacing-4);
-  --sidebar: auto;
+  /* The navigation column above the breakpoint, a fixed width rather than
+     `auto`: an auto track is sized by whatever the longest link in it happens
+     to be, so the sidebar — and with it the start of the text beside it —
+     moved from page to page as the groups opened, closed and changed contents.
+     15rem holds "Report an incident or injury [ext]", the longest thing in it,
+     on two lines. */
+  --sidebar: 15rem;
 
   /* Measure and page width, both site-only: ds caps content at 960px through
      ds-width-container and keeps lines short by putting main content in a

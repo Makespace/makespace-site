@@ -2,15 +2,26 @@
 One group of the sidebar navigation: a content section, with its pages listed
 beneath it.
 
-Its own partial because the groups are no longer in one run — Governance sits
-below "Post something" while the rest sit above it — and a second copy of this
+Its own partial because the groups are no longer in one run — Other sits below
+"Post something" while the rest sit above it — and a second copy of this
 markup would be a second place for the current-page marker to be got wrong.
 
 Groups stand open, because a disclosure that hides three links is just a click
 in the way. A section may set `navCollapsed` in its front matter when its list
-is long enough for that to stop being true — Governance holds the whole of the
-old site — and it still opens when the reader is somewhere inside it, so the
-current page is never hidden behind a closed disclosure.
+is long enough for that to stop being true — Other holds the whole of the
+official site — and it still opens when the reader is somewhere inside it, so
+the current page is never hidden behind a closed disclosure.
+
+Only the first `$limit` pages are listed, with the rest behind a "More (N)"
+link to the section itself: the sidebar is a way in, not a table of contents,
+and a section that grows should not grow the navigation with it. N is how many
+are *not* shown, so it reads as what the link offers rather than as a total
+that contradicts the four names above it.
+
+The one page always listed whatever its position is the one being read, which
+is appended when the cut would have dropped it. Otherwise the reader's own page
+is the one link missing from the group they are in, and the current-page mark
+never appears on the section it exists for.
 
 @context {dict} . `section` the section page to render, `current` the page being
                   rendered, which is what gets the is-current-anchor mark.
@@ -18,15 +29,30 @@ current page is never hidden behind a closed disclosure.
 @example: {{ partial "nav-section.html" (dict "section" $s "current" $page) }}
 */}}
 {{- $current := .current }}
+{{- $limit := 4 }}
 {{- /* A section with no _index.md does not exist as far as Hugo is concerned,
        so this skips it rather than rendering a heading that links nowhere. */}}
 {{- with .section }}
   {{- $open := or (not .Params.navCollapsed) (eq $current.Section .Section) }}
+  {{- $shown := first $limit .Pages }}
+  {{- $hasCurrent := false }}
+  {{- range $shown }}
+    {{- if eq .RelPermalink $current.RelPermalink }}{{ $hasCurrent = true }}{{ end }}
+  {{- end }}
+  {{- if not $hasCurrent }}
+    {{- range .Pages }}
+      {{- if eq .RelPermalink $current.RelPermalink }}{{ $shown = $shown | append . }}{{ end }}
+    {{- end }}
+  {{- end }}
+  {{- $more := sub (len .Pages) (len $shown) }}
     <details{{ if $open }} open{{ end }}>
       <summary><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></summary>
       <ul>
-        {{ range .Pages }}
+        {{ range $shown }}
           <li><a href="{{ .RelPermalink }}"{{ if eq $current.RelPermalink .RelPermalink }} class="is-current-anchor"{{ end }}>{{ .Title }}</a></li>
+        {{ end }}
+        {{ if gt $more 0 }}
+          <li><a class="nav-more" href="{{ .RelPermalink }}">More ({{ $more }})</a></li>
         {{ end }}
       </ul>
     </details>

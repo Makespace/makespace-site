@@ -17,6 +17,7 @@ onto the page, which needs somewhere to run a handler.
 ```sh
 hugo server                                       # dev server, http://localhost:1313/
 hugo --gc --minify                                # production-ish build into public/
+npx -y pagefind@1.5.2 --site public               # ...then the search index, over what it rendered
 
 docker build --target artifact \
   --output type=local,dest=public .               # same build in Docker, exported to public/
@@ -35,7 +36,7 @@ are involved any more — the bucket is public.
 
 There is no linter and no package.json. `go test ./...` covers the server; nothing tests the site
 itself. On every push to `main`, CI runs the Go tests, builds the `serve` stage through the
-`Dockerfile` — that is where the Hugo version is pinned, not in the workflow — pushes it to
+`Dockerfile` — that is where the Hugo and Pagefind versions are pinned, not in the workflow — pushes it to
 `registry.fly.io/makespace-site` tagged with the commit SHA, and releases it with
 `flyctl deploy --image`. Passing `--image` skips flyctl's own build, so what CI tested is exactly
 what runs.
@@ -84,6 +85,8 @@ routes go on the mux in `newHandler`, which is also what the tests drive.
 - Cache headers key off the filename. Hugo content-addresses fingerprinted CSS
   (`main.<hash>.css`) and resized images (`<name>_hu_<hash>.jpg`), and those get a year of
   `immutable`; pages and feeds get `no-cache` and revalidate to a 304; everything else gets an hour.
+  The search bundle is split the same way but on Pagefind's own spelling of a content hash — see
+  Search below, where the split is load-bearing rather than tidy.
 - It serves the site's own `404.html` when Hugo renders one. It does not today — there is no 404
   template in the theme — so the wrapper is dormant and net/http's plain-text default shows instead.
 - `-dir` (or `SITE_DIR`) points at the rendered site, `-addr` (or `PORT`) at the listen address. The
@@ -265,9 +268,44 @@ than it used to be. Fetched originals are cached in Hugo's `getresource` filecac
 `:cacheDir`, which in the container is the same `/cache` mount the resized images use — so CI's
 cache dance covers downloads and encodes together.
 
-Three things go through `_partials/photo.html`: the home page quilt, the photo block and share
-button on a make, and the `{{< image name="..." >}}` shortcode for dropping a photo part-way
-through a page's markdown. Anything else that wants a bucket photo should use it too.
+Three things go through `_partials/photo.html`: the home page quilt, `_partials/photo-gallery.html`
+(the photo grid on a make, a photo post or a writeup, and the share button on a make), and the
+`{{< image name="..." >}}` shortcode for dropping a photo part-way through a page's markdown.
+Anything else that wants a bucket photo should use it too.
+
+**The grid itself is one partial for all three sections.** `photo-gallery.html` takes the page and
+reads `params.images`, so a make, a photo post and a writeup render their photos identically; the
+three templates carried three copies of that markup until this existed, which is three places to
+fix anything wrong with it. It resolves the whole list before drawing anything, so a page whose
+photos are all still missing from the bucket renders no grid at all rather than an empty one.
+
+**The grid is a [PhotoSwipe](https://photoswipe.com/) album** (5.4.4, in `_partials/photoswipe.html`
+with its stylesheet in `_partials/head/photoswipe-css.html`). Every tile is an anchor to a larger
+copy of the same photo, carrying `data-pswp-width`/`data-pswp-height` because the viewer sizes and
+places the image before it has loaded and cannot ask the file. The anchor is the fallback as well as
+the hook: with scripting off, clicking a photo opens that larger copy in a new tab, which is what
+someone clicking a photo wanted anyway. That makes `.make-photo` a link rather than the `div` it
+was, so `main.css` turns off the underline ds gives every link — with nothing but an image inside
+it, the rule would draw a line under the picture with no text near it.
+
+Three things about it are worth knowing.
+
+The tile is 1000px wide as before; **the viewer's copy is capped at 2000px, and a photo narrower
+than that is resized to the width it already has.** Hugo does not upscale, so that costs one
+re-encode and keeps the invariant above — no original is ever published.
+
+**It is an inline `<script type="module">`, not the two `<script src>` tags Dropzone gets.**
+PhotoSwipe 5 ships ES modules only, with no UMD build, and the URLs it imports are content-hashed,
+so they are not known until the build runs. The lightbox will dynamically import the viewer from a
+path if `pswpModule` is a string; handing it the module object instead means both URLs are resolved
+from the template and there is no second path to get wrong. The cost is that neither module can
+carry `integrity` — `import` does not check SRI — where the stylesheet, being a plain `<link>`, can.
+
+**The version is written in both partials and they have to agree**: a stylesheet from a different
+release than the script is a viewer with pieces missing. Both files are fetched at build time and
+served from this site, like Dropzone's, so a visitor makes no request to a CDN. `head.html` pulls
+the stylesheet in only on pages with `params.images`, and before the site's own for the same reason
+Dropzone's goes there.
 
 The partial treats the two failure modes differently, and the distinction is the point:
 
@@ -316,6 +354,87 @@ committed. `resources/` (Hugo's resized derivatives) is gitignored too and regen
 used to be committed, and the history was rewritten to drop it along with the one photo that had
 been committed to `assets/`, taking the repo from 9.26 MiB to ~51 KiB.
 
+## Search
+
+Search is [Pagefind](https://pagefind.app/docs/), and the thing to understand first is that it reads
+the *rendered* site. It walks the HTML Hugo has already written, builds an index next to it, and
+ships the WASM that searches it and the components that draw the results. So it cannot be a Hugo
+step: what it indexes does not exist until Hugo has finished. Every build is two commands, and the
+second one is easy to forget.
+
+```sh
+hugo --gc --minify                     # writes public/
+npx -y pagefind@1.5.2 --site public    # writes public/pagefind/
+```
+
+`hugo server` runs the first and not the second, so **search does not work under the dev server** —
+`/search/` renders its heading and its intro and then nothing, because the components it asks for
+are 404. Build to `public/` and serve that with `go run . -dir public` to try search locally. In
+Docker it is its own stage, `search`, between the render and the two stages that publish the site;
+`artifact` and `serve` both copy from it, so nothing ships an unindexed site by accident.
+
+The version is pinned in the `Dockerfile`, and it pins two things at once: the index format and the
+components that read it. They come out of the same binary, so they cannot disagree — which is the
+argument for `npx pagefind@<version>` over vendoring the JavaScript and downloading a release
+binary separately.
+
+**`data-pagefind-body` on `<main>` in `baseof.html` is what decides the index**, and it has an
+unusual reach: once that attribute appears anywhere on the site, a page *without* it is not indexed
+at all. Two things follow. Restricting the index to `<main>` is not merely tidy — the sidebar and
+footer are on every page, so indexing whole bodies would make every page a match for the name of
+every section and fill the excerpts with navigation. And opting a page out is done by *not* emitting
+the attribute, which is what `params.searchIgnore` does; the search page is the only page that sets
+it, because a search page in its own results is noise. Anything rendered outside `baseof.html` would
+be silently unfindable.
+
+The page itself is `content/search.md` → `layouts/search.html`, and it composes the Component UI's
+building blocks — `<pagefind-input>`, `<pagefind-summary>`, `<pagefind-results>` — rather than
+`<pagefind-searchbox>` or `<pagefind-modal>`, which are a dropdown and a dialog. This is a page whose
+whole job is searching, so the results belong in it. Note the Component UI arrived in Pagefind 1.5.0
+and replaced the older Default UI (`pagefind-ui.js`, `new PagefindUI(...)`); that bundle is still
+written to `public/pagefind/` and is not what this site uses, so a search-page problem web-searched
+into an answer about `PagefindUI` is an answer about the wrong API.
+
+Three things about that page are the kind of detail that costs an hour to rediscover:
+
+- **`<pagefind-config preload>` is there to move the download.** Left alone Pagefind fetches the
+  index on the first keystroke; `preload` fetches it as the page loads, which is worth doing on the
+  one page that exists to search and nowhere else. Confirm it with the network panel: `pagefind.js`
+  and `pagefind-worker.js` should be requested with no interaction at all.
+- **`autofocus` on the input cannot work, and the attribute exists, which is the trap.** A module
+  script is deferred by definition, so the components run after parsing and the `<input>` they create
+  is inserted into a document that has already dealt with its autofocus candidates. Pagefind sets the
+  attribute on the element and the browser does nothing with it. There is no fix short of a line of
+  our own JavaScript, and a reader who navigated to a search page deliberately does not need the
+  cursor moved for them.
+- **The links the `<noscript>` offers come from `site.Sections`, not from a list.** Search needs
+  JavaScript, and the fallback is "here is everything, browse it" — a list that would otherwise go
+  stale the next time a section is renamed.
+
+**Theming goes through the `--pf-*` custom properties, set on the `.search` wrapper rather than on
+`:root`.** Both halves of that are deliberate. Pagefind gives every one of its own rules ID-level
+specificity on purpose — the `:is(*, #\#)` trick documented at the top of `pagefind-component-ui.css`
+— so a selector of ours loses to it and the variables are the only way in. And because Pagefind
+declares its defaults on `:root` too, putting ours there would make the outcome depend on which
+stylesheet loads second; declaring them on the element the components sit inside wins by proximity
+instead, whatever the order. What that buys is a search box with the site's font, ds's type sizes and
+no rounded corners or shadows. What it does not reach: the input's border is 1px where every other
+control on the site is 2px, because Pagefind exposes the colour and not the width.
+
+**The server caches the bundle in two halves, and the split is load-bearing.** Pagefind
+content-addresses the index, the fragments and the meta file, spelling it its own way — a short hash
+after an underscore and an extension with an underscore in it, `en-gb_104a5a3.pf_fragment` — so the
+regex that matches Hugo's fingerprints matches none of them, which is why `pagefindIndexed` exists
+beside it in `main.go`. Those get a year of `immutable`. Everything else under `/pagefind/` gets `no-cache`, and one file
+is why: `pagefind-entry.json` names the hashed files by hash and is itself named the same forever, so
+cached for an hour it would send a returning visitor to an index that a deploy has already replaced.
+Search would be broken for that hour, with a 404 in the console and nothing else to say so.
+
+Deliberately not done: search terms are not carried in the URL, so a search cannot be linked to —
+the components do not read a query parameter, and Pagefind's own answer to this is
+`pagefind-highlight.js` plus `highlight-param`, which would put a script on every page of the site to
+serve the search page. Filters and sorts are indexed as zero because nothing is tagged for them.
+
 ## Content model
 
 The content sections, plus the standalone submission pages (`content/submit.md`,
@@ -324,18 +443,18 @@ The content sections, plus the standalone submission pages (`content/submit.md`,
 - `content/makes/` — member projects. Uses `params.images` (photo filenames), `members` (list of
   member names) and `params.license`. Rendered by the section-specific `layouts/makes/single.html`;
   anything else falls through to `layouts/page.html`.
-- `content/governance/` — **the whole of the old Makespace site, as an index.** 34 pages, of which
-  nine are the policies and agreements and the rest is everything else the old site holds. Ordered by
+- `content/other/` — **the whole of the official Makespace site, as an index.** 34 pages, of which
+  nine are the policies and agreements and the rest is everything else that site holds. Ordered by
   `weight` rather than date, because this order is a decision; grouped by `params.group` under the
-  headings listed in the section's own `_index.md`. Rendered by `layouts/governance/single.html` and
-  `layouts/governance/section.html`.
+  headings listed in the section's own `_index.md`. Rendered by `layouts/other/single.html` and
+  `layouts/other/section.html`.
 
-  Note the name is wider than most of what is in it — the blog archive and the 2020 PPE pages are
-  not governance in any sense. The section is the **holding place for the old site**, so that
-  nothing is lost track of while pages are moved to better homes one at a time; as sections grow to
-  receive them, this one should shrink back towards the documents it is named for.
+  It was called Governance until the name proved narrower than its contents — the blog archive and
+  the 2020 PPE pages are not governance in any sense. The section is the **holding place for the
+  official site**, so that nothing is lost track of while pages are moved to better homes one at a
+  time; as sections grow to receive them, this one should shrink towards nothing.
 
-**`params.legacyUrl` means the old site is still authoritative.** The old WordPress site at
+**`params.legacyUrl` means the official site is still authoritative.** The WordPress site at
 `web.makespace.org` is being moved across one page at a time. Until a page has moved, its page here
 carries `params.legacyUrl` pointing at the old URL and says so in a notice above its own text; the
 body is a summary, not the content. Moving one across is pasting the text in and **deleting the
@@ -345,13 +464,15 @@ to mark what has not moved yet. All 34 currently have one.
 
 Two things follow from the section being an index of somewhere else. `params.group` decides which
 heading a page appears under, and the section template renders anything with an unrecognised group
-under **Other** rather than dropping it — a page vanishing from the index over a typo is a worse
-failure than a heading that should not be there. And the group is `navCollapsed` in the sidebar,
-since 34 links is not a list anyone wants opened by default; it still opens when the reader is
-inside the section, so the current page is never hidden behind a closed disclosure.
+under **Uncategorised** rather than dropping it — a page vanishing from the index over a typo is a
+worse failure than a heading that should not be there. That heading was itself "Other" until the
+section took the name; a fallback spelled the same as its own section reads as a group rather than
+as a mistake. And the group is `navCollapsed` in the sidebar, since 34 links is not a list anyone
+wants opened by default; it still opens when the reader is inside the section, so the current page
+is never hidden behind a closed disclosure.
 
-That the old site is a WordPress install is what made the inventory cheap, and is worth knowing when
-moving a page: it answers the REST API, so
+That the official site is a WordPress install is what made the inventory cheap, and is worth
+knowing when moving a page: it answers the REST API, so
 `curl 'https://web.makespace.org/wp-json/wp/v2/pages?per_page=100'` gives every page's slug, title
 and rendered HTML in one request, without crawling. A scrape of all 40 pages sits in
 `~/scratch/2026-08-08-web.makespace.org/`.
@@ -381,22 +502,44 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
 
 ## Theme structure worth knowing
 
-- `layouts/_partials/menu.html` does not use Hugo's menu system at all. The order is
+- `layouts/_partials/menu.html` does not use Hugo's menu system at all. The order is **Search**,
   **Makes**, **Photos**, **Writeups**, then **Post something** (the three submission forms), then
-  **Governance**, then **Resources** (the members' app and the Google Forms) — sorted by how often a
-  group is wanted rather than by what kind of thing it holds, which is why Governance sits below the
-  forms instead of alongside the sections it is one of. The first three come from a hardcoded list;
-  Governance is a second, separate call, so adding a section means adding it to the list *and*
+  **Other**, then **Resources** (the members' app and the Google Forms) — sorted by how often a
+  group is wanted rather than by what kind of thing it holds, which is why Other sits below the
+  forms instead of alongside the sections it is one of. Search is a bare link rather than a group,
+  since there is nothing under it, and it is first because it is what someone who does not already
+  know where a thing lives reaches for. The three sections come from a hardcoded list;
+  Other is a second, separate call, so adding a section means adding it to the list *and*
   giving it an `_index.md`. A section with no `_index.md` does not exist as far as Hugo is
   concerned, so it is skipped rather than rendering a heading that links nowhere.
 - A section group is `layouts/_partials/nav-section.html` — its own partial only because the groups
   are no longer in one run, and a second copy of that markup would be a second place to get the
   current-page marker wrong. Groups stand open unless the section's `_index.md` sets
-  `navCollapsed`, which only Governance does, and a collapsed group still opens when the reader is
+  `navCollapsed`, which only Other does, and a collapsed group still opens when the reader is
   inside it so the current page is never hidden behind a closed disclosure.
+
+  **A group lists four pages and then "More (N)", linking to the section.** The sidebar is a way
+  in, not a table of contents, and a section that grows should not grow the navigation with it. N
+  counts what is *not* shown — 34 pages in Other reads "More (30)" — because a number beside a link
+  that offers more is the number it will show you, and a total there would contradict the four
+  names above it. The one page listed whatever its position is the one being read: it is appended
+  when the cut would have dropped it, so the current-page mark still appears in the group it
+  belongs to. Both bare-text groups sit inside the limit already, so neither is truncated — but
+  they do their own listing, and a fifth resource link would need this doing again in
+  `menu.html`.
 - "Post something" has a plain-text heading because no section page sits behind it; "Resources"
   links to a `resources` section that does not exist, so its `href` renders empty — `site.GetPage`
   returns nil there and Hugo tolerates it silently.
+- **`--sidebar` is a fixed 15rem, not `auto`.** An auto track is sized by whatever the longest link
+  in it happens to be, so the navigation column — and with it the left edge of the text beside it —
+  moved from page to page as groups opened, closed and changed contents. 15rem is set from the
+  longest thing in the list, "Report an incident or injury [ext]", which wraps to two lines rather
+  than deciding the width for everything else. Nothing in the sidebar overflows it; below the
+  breakpoint the token is unused, since the nav stacks above the page.
+- **The search link is sized explicitly** (`.nav-search`), because it is the only item in the
+  navigation that is not inside a `details`: `ds.elements.css` sizes `details` at 19px and
+  everything in a group inherits that, while a bare `<a>` inherits the body's 16px. Left alone the
+  first link in the sidebar is the one that is a size smaller than the rest.
 - **The footer is a four-column grid** (`_partials/footer.html`): the page's provenance, the
   Resources links, where Makespace is and how to reach it, with the logo in the top right and the
   licence note across the foot. The logo stands where the words "Makespace." used to, and is
@@ -550,10 +693,15 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
   `--color-accent` is `#c14a00`, a dark in the same hue family, and it is dark because
   ds's `--ds-brand-colour` — which it feeds — has to work in both directions: `ds-button--inverse`
   paints it as text on white, while the interruption panel, notification banner and inverse service
-  navigation paint white text on it. The link colour (`#a84300`) is a shade darker again — the
-  relationship GDS encode, and the reason the link colour is never the brand colour. Every value in
-  `site.tokens.css` is contrast-checked with the ratio noted beside it; changing one means
-  re-checking it.
+  navigation paint white text on it. Every value in `site.tokens.css` is contrast-checked with the
+  ratio noted beside it; changing one means re-checking it.
+- **Links are ds's blue and must never be orange.** They were `#a84300`, a shade darker than the
+  accent — the relationship GDS encode — and it read as decoration rather than as something to
+  click. So `site.tokens.css` overrides none of the link tokens and `main.css` carries no `a` colour
+  rule: ds's own `#1a65a6`, `#54319f` visited and `#0f385c` hover stand. This is the one place the
+  site does not take the accent, and matching links to the masthead is the change to refuse. It goes
+  wider than anchors — `ds.elements.css` paints `<summary>` in `--ds-link-colour` too, so the
+  navigation's group headings turned orange with them.
 - **The page is three full-width bands, each wrapping its contents in a `.width` element**: the
   masthead (the logo, on the bond band), the page itself (navigation beside `main`), and the footer
   (provenance and site line, on a quiet grey under a rule in Makespace orange). That split is the

@@ -1,0 +1,17 @@
+{{- /*
+One group of the Other index: a term list of pages, each with its summary,
+marked if its text is still on the official site.
+
+@context {pages} . The pages to list, already ordered and filtered.
+
+@example: {{ partial "other-list.html" $pages }}
+*/}}
+<dl class="other-list">
+  {{- range . }}
+  <dt>
+    <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+    {{- with .Params.legacyUrl }} <span class="legacy-marker">on the official site</span>{{ end }}
+  </dt>
+  <dd>{{ .Summary }}</dd>
+  {{- end }}
+</dl>

@@ -2,14 +2,13 @@
 - Web share
 - PR from members app
 
-- Search
-
 - Footer info
 - Mark external links more pretty
 - lint / formatter
 - More mobile styling
 
 # TODONE
+- Search
 - Rename more to Resources
 - More example content
 - Deploy

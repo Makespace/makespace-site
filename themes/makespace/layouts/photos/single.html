@@ -11,16 +11,7 @@
     {{ end }}
   </ul>
 
-  <div class="make-photos">
-    {{ range .Params.images }}
-      {{ with partial "photo.html" . }}
-      {{ $new := .Resize "1000x" }}
-      <div class="make-photo">
-        <img src="{{ $new.RelPermalink }}" width="{{ $new.Width }}" height="{{ $new.Height }}" alt="{{ $.Title }}" loading="lazy">
-      </div>
-      {{ end }}
-    {{ end }}
-  </div>
+  {{ partial "photo-gallery.html" . }}
 
   {{ .Content }}
 
