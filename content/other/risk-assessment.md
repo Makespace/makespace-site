@@ -8,4 +8,4 @@ params:
     legacyUrl: 'https://web.makespace.org/risk-assessment/'
 ---
 
-The template used to assess the risks of a piece of equipment or an activity before it is signed off.
+Link: [Risk Assessment Template](https://docs.google.com/spreadsheets/d/1eLFwWvisB1emEusAVMTF3S09z5kLq2j40pmXqQXE8Ig/edit#gid=0)

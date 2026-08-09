@@ -8,4 +8,10 @@ params:
     legacyUrl: 'https://web.makespace.org/induction-form/'
 ---
 
-The induction form and the induction presentation, both of which live in Google Docs rather than on the page.
+**Induction form:**
+
+## [Click here](https://docs.google.com/forms/d/e/1FAIpQLSfuBNMwO98x09lVizJk736GCp_9VEECoXYpT4_gHgfHYV_QIw/viewform?usp=sf_link) to the form
+
+## Induction presentation:
+
+[Click here](https://docs.google.com/presentation/d/1T507sUacOCGOv1_5ggm-TlN3MzCIFN4a_8NUmabrlBc/edit?usp=sharin) to the presentation

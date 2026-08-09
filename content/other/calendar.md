@@ -8,4 +8,6 @@ params:
     legacyUrl: 'https://web.makespace.org/calendar/'
 ---
 
-What is on at Makespace. In practice a pointer to the Meetup group, which is where events are actually listed.
+## What’s up at Makespace?
+
+Interested in an event? Head up to [Meetup](https://www.meetup.com/makespace/) and join the Makespace group!

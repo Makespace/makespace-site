@@ -8,4 +8,12 @@ params:
     legacyUrl: 'https://web.makespace.org/makespace-impact-survey/'
 ---
 
-A survey of Makespace's impact, run alongside one from Innovate Cambridge. Both are closed.
+Click here to take the Makespace Survey:
+
+<https://forms.gle/MuaQSPYNnJuK76277>
+
+Thank you!
+
+Innovate Cambridge is also running a survey. You might want to contribute there also. If you do please consider mentioning Makespace in your answers. Click here to take their survey:
+
+<https://www.innovatecambridge.com/news/innovate-cambridge-survey>

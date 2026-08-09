@@ -76,17 +76,23 @@
      `auto`: an auto track is sized by whatever the longest link in it happens
      to be, so the sidebar — and with it the start of the text beside it —
      moved from page to page as the groups opened, closed and changed contents.
-     15rem holds "Report an incident or injury [ext]", the longest thing in it,
-     on two lines. */
-  --sidebar: 15rem;
+     18rem holds "Report an incident or injury [ext]", the longest thing in it,
+     on one line, which is what decides the number. */
+  --sidebar: 18rem;
 
   /* Measure and page width, both site-only: ds caps content at 960px through
      ds-width-container and keeps lines short by putting main content in a
      two-thirds column, while this site has no grid and does it with a
      max-width. --measure is roughly 75 characters at the body size, which is
-     the number that actually matters. */
+     the number that actually matters.
+
+     --width grew with --sidebar and by the same 3rem, so the widening came out
+     of the page's own margins rather than out of the column beside the nav:
+     above --width the text starts and ends where it did, and the band, the text
+     and the footer still share their two edges because all three are the same
+     `.width`. */
   --measure: 42rem;
-  --width: 72rem;
+  --width: 75rem;
 
   /* The width at which the layout becomes two columns. This is ds's desktop
      breakpoint, not a number of our own, so the site's columns and the ds
@@ -140,10 +146,10 @@
      Neither is usable as text on white or as a ground for white text — orange
      is 3.39:1 and green 2.07:1 — so they are here for decoration and nothing
      else: a band, a rule, a fill behind a mark. Both clear 3:1 against the text
-     colour (5.78:1 and 9.45:1), so dark text on either is fine. The orange also
-     clears 3:1 against white (3.39:1), which is what lets the white logo
-     silhouette stand on it and still meet non-text contrast; the green does
-     not, and nothing white is put on it. */
+     colour (5.78:1 and 9.45:1), so dark text on either is fine. Nothing white
+     is put on either: the orange would clear 3:1 (3.39:1) and the green would
+     not, and the one white thing the masthead had — a flattened logo — is now
+     the full-colour logo on a white ground instead. */
   --ds-colour-makespace-orange: #f25826;  /* 3.39:1 on white, 5.78:1 under text */
   --ds-colour-makespace-green: #89c541;   /* 2.07:1 on white, 9.45:1 under text */
 }

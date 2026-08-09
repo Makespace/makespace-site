@@ -20,6 +20,6 @@ Everything the official Makespace site holds, as an index. The policies and
 agreements are the part that matters most and come first; the rest is here so
 that nothing is lost track of while it is moved across.
 
-Almost none of these pages have been moved yet — each one links to the version
-on the official site, which is the version that counts until the text lands
-here.
+Almost none of these pages have been moved yet. Each one opens with the first
+couple of hundred words of the official version, copied across, and links to
+that version — which is the one that counts until the whole text lands here.

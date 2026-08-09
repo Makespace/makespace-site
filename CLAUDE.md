@@ -456,11 +456,34 @@ The content sections, plus the standalone submission pages (`content/submit.md`,
 
 **`params.legacyUrl` means the official site is still authoritative.** The WordPress site at
 `web.makespace.org` is being moved across one page at a time. Until a page has moved, its page here
-carries `params.legacyUrl` pointing at the old URL and says so in a notice above its own text; the
-body is a summary, not the content. Moving one across is pasting the text in and **deleting the
-field** — the presence of the field is the only signal, so a page that has been moved but kept the
-field claims to be a pointer while carrying the real text. The section listing reads the same field
-to mark what has not moved yet. All 34 currently have one.
+carries `params.legacyUrl` pointing at the old URL and says so in a notice above its own text.
+Moving one across is pasting the rest of the text in and **deleting the field** — the presence of
+the field is the only signal, so a page that has been moved but kept the field claims to be a
+pointer while carrying the real text. The section listing reads the same field to mark what has not
+moved yet. All 34 currently have one.
+
+**The body of each is the opening of the official page, copied from the scrape, not a summary of
+it.** Summaries written here were a second thing to keep true: they said what a page was about
+while the page itself said something else, and a reader who wanted the words still had to leave. So
+each body is the first 200 words or so of the real document — whole blocks, cut at the first one
+that would carry it past 240 words, ending in a `…` when there is more. That makes the notice above
+it load-bearing, since the text now looks like the document rather than like a description of one.
+Two pages have no words to copy: `/health-and-safety-policy/` is an empty page wrapping a Google
+Doc, so it keeps the sentence written for it, and `/risk-assessment/` is one link, which is what its
+body now is.
+
+The extracts were made by a script over `pages.json` — `convert.py` and `apply.py`, kept beside the
+scrape rather than in this repository, since it is a one-off — and the WordPress HTML
+needed more care than it looks: `<strong>` is routinely opened in one paragraph and closed in the
+next, which is not emphasis markdown can express, and `**bold **word` is not bold at all — so
+markers are tracked as open/close pairs, closed at each block boundary and reopened after it, with
+the whitespace moved outside them. Re-running it is not a thing to do casually: `training.md` has a
+link fixed by hand that the script would write back wrong (WordPress split the anchor mid-word, at
+`equipment.makespace.o|rg`).
+
+Because the bodies are extracts rather than blurbs, the index cannot print `.Summary` as it stands —
+seventy words of copied text per entry, sometimes opening with a heading, thirty-four times over. So
+`other-list.html` runs it through `plainify | truncate 200`, which is about a line each.
 
 Two things follow from the section being an index of somewhere else. `params.group` decides which
 heading a page appears under, and the section template renders anything with an unrecognised group
@@ -530,12 +553,15 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
 - "Post something" has a plain-text heading because no section page sits behind it; "Resources"
   links to a `resources` section that does not exist, so its `href` renders empty — `site.GetPage`
   returns nil there and Hugo tolerates it silently.
-- **`--sidebar` is a fixed 15rem, not `auto`.** An auto track is sized by whatever the longest link
+- **`--sidebar` is a fixed 18rem, not `auto`.** An auto track is sized by whatever the longest link
   in it happens to be, so the navigation column — and with it the left edge of the text beside it —
-  moved from page to page as groups opened, closed and changed contents. 15rem is set from the
-  longest thing in the list, "Report an incident or injury [ext]", which wraps to two lines rather
-  than deciding the width for everything else. Nothing in the sidebar overflows it; below the
-  breakpoint the token is unused, since the nav stacks above the page.
+  moved from page to page as groups opened, closed and changed contents. 18rem is set from the
+  longest thing in the list, "Report an incident or injury [ext]" at 264px, which is what makes it
+  the one number that decides the width. **`--width` carries the same 3rem**, so widening the nav
+  came out of the page's margins rather than out of the column beside it: the text column is the
+  same 832px it was at a 1512px window, and the band, the text and the footer still share their
+  edges because all three are the same `.width`. The two move together or the column beside the nav
+  pays for it. Below the breakpoint `--sidebar` is unused, since the nav stacks above the page.
 - **The search link is sized explicitly** (`.nav-search`), because it is the only item in the
   navigation that is not inside a `details`: `ds.elements.css` sizes `details` at 19px and
   everything in a group inherits that, while a bare `<a>` inherits the body's 16px. Left alone the
@@ -708,17 +734,19 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
   whole trick —
   the band carries the colour edge to edge while the `.width` inside it holds a centred, capped
   column, so the logo, the first word of the text and the footer all share a left edge. `--width`
-  sets how wide that column may get. The masthead logo is flattened to a white silhouette with
-  `filter: brightness(0) invert(1)`, because the logo is orange and green on transparency and the
-  band under it is painted in those same two colours, so left alone it would vanish into its own
-  ground; it stays full colour everywhere else.
-- **The masthead band is `static/img/bond.svg`, a brick bond that walks into a honeycomb** — flat
-  orange, the drawing, then flat green. Only the middle is a file: the ends are paint, so the band
-  runs edge to edge at any width while the drawing is never repeated and never scaled. The join is
-  silent because the drawing's own ends are already flat — its white mortar fades to nothing by x=0
-  and x=1600, no orange tile is drawn past x≈1172, and the last 24px are green tail.
+  sets how wide that column may get. **The masthead logo is the full-colour one, on a white corner
+  the band fades out of** — the logo is orange and green on transparency with no white of its own,
+  so it needs a light ground to be itself on, and the white end of the band is what gives it one.
+  The two are one decision: the logo was flattened to a white silhouette (`filter: brightness(0)
+  invert(1)`) for exactly as long as the band was orange under it, so painting the band orange
+  again means bringing the filter back with it or the mark vanishes into its own ground.
+- **The masthead band is `static/img/bond.svg`, a brick bond that walks into a honeycomb** — white
+  fading into orange, the drawing, then flat green. Only the middle is a file: the ends are paint,
+  so the band runs edge to edge at any width while the drawing is never repeated and never scaled.
+  The join is silent because the drawing's own ends are already flat — its white mortar fades to
+  nothing by x=0 and x=1600, no orange tile is drawn past x≈1172, and the last 24px are green tail.
 
-  Four things about it are load-bearing.
+  Five things about it are load-bearing.
 
   It is authored at 1:1 pixels with `preserveAspectRatio="none"`, so **its 80px height must be the
   band's height or the tiles squash.** 80px is what `padding-block` and the logo already come to,
@@ -731,11 +759,20 @@ that no existing page follows — real makes carry only `title`, `date`, `draft`
   with `--band-width / 2` undoing the image half the percentage has already taken off, and the two
   arms of the `max()` meet exactly at a window of `--width`.
 
-  **The ground under the drawing is a hard-stop gradient at 50%, not a sized flat.** The drawing is
-  opaque and always covers the centre, so where the two halves meet is never seen — which means the
-  opening edge is written once, in `background-position`, instead of once there and once as a width.
-  Percentages mean different things to those two properties, so a second copy would have to be a
-  different expression for the same edge.
+  **The ground under the drawing is a gradient, and only its two ends are ever seen.** The far end
+  is a hard stop at 50% rather than a sized flat: the drawing is opaque and always covers the
+  centre, so where orange meets green is never seen, and 50% keeps that end out of the arithmetic
+  altogether.
+
+  **The near end is the white the logo sits on, and it has to reach the orange exactly where the
+  drawing begins** — finish late and the fade is painted over, leaving white that stops dead at the
+  drawing's edge; finish early and the logo is on orange, which is what the white is there to
+  prevent. So `--band-start` says where the drawing's left edge falls, and **that is a second
+  spelling of what `background-position` says, not the same one**: a percentage in a gradient stop
+  is a fraction of the box, while a percentage in `background-position` is a fraction of
+  (box − image). The two have to be changed together. The gap between logo and drawing is
+  `--space * 3` rather than the `1.5` it was for the same reason — it is now what the fade happens
+  across, and a fade needs room to be a fade rather than an edge.
 
   And **`css.Build` needs `externals`** for the `url()` to survive: esbuild treats it like an
   `@import`, something to resolve on disk, and a site-absolute path is not on disk relative to the

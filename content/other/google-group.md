@@ -8,4 +8,6 @@ params:
     legacyUrl: 'https://web.makespace.org/group/'
 ---
 
-The members' mailing list, for questions, proposals, and offers of or calls for help. Readable by web or by email.
+Our google group for Makespace member chat – any questions, suggestions, proposals, calls for or offers of help/things.
+
+It can be accessed via web client and email. For the full web interface, visit **<https://groups.google.com/d/forum/cammakespace>**

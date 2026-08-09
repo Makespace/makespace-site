@@ -158,25 +158,56 @@ header {
   /* The drawing begins past the logo: the `.width` padding, the logo, a gap.
      Below `--width` that is the whole of it, because `.width` is then flush
      against the window; above it, the column is centred and the drawing has to
-     travel with it. */
-  --band-width: 1624px;
-  --band-floor: calc(var(--space) + var(--logo-width) + var(--space) * 1.5);
+     travel with it.
 
-  color: var(--color-on-accent);
+     The gap is three units rather than the one and a half it was, because it
+     is now what the white behind the logo fades to orange across, and a fade
+     needs room to be a fade rather than an edge. */
+  --band-width: 1624px;
+  --band-floor: calc(var(--space) + var(--logo-width) + var(--space) * 3);
+
+  /* Where the drawing's left edge actually falls, as a distance from the
+     band's own left edge — which is the floor below `--width`, and the
+     column's left edge plus the floor above it.
+
+     This says the same thing `background-position` says below, and has to be
+     a second spelling of it rather than the same one: a percentage in a
+     gradient stop is a fraction of the box, while a percentage in
+     `background-position` is a fraction of (box − image). Change one and
+     change the other, or the fade and the drawing part company. */
+  --band-start: max(
+    var(--band-floor),
+    calc(50% - var(--width) / 2 + var(--band-floor))
+  );
+
+  /* The only thing in the band is the logo, so this is the colour of its alt
+     text and nothing else. It was white, for a band that was orange all the
+     way across; the end the alt text would appear at is now white itself, and
+     near-black is the reading that works on both grounds — 5.78:1 on the
+     orange, 9.45:1 on the green. */
+  color: var(--color-foreground);
   padding-block: calc(var(--space) / 2);
 
   background-image:
     url('/img/bond.svg'),
-    /* The ground under the drawing. It is only ever seen at the two ends —
-       the drawing is opaque and always covers the middle — so where the two
-       halves meet does not matter, and 50% is the one place guaranteed to be
-       under the drawing at every width. Saying it this way means the edge the
-       band opens on is written once, in `background-position` below, instead
-       of once there and once as a width here: percentages mean different
-       things to those two properties, so the second copy would have to be a
-       different expression for the same edge. */
+    /* The ground the drawing stands on, and the only part of the band the
+       reader sees at either end of it.
+
+       It opens white — the page's own white, so the corner the logo sits in
+       reads as continuous with the page below it rather than as a block of
+       colour — and reaches the orange exactly where the drawing takes over.
+       The fade may not finish late: past `--band-start` the drawing is
+       painted over the top, so a fade still running there would be a band of
+       white that stops dead at the drawing's edge. It may not finish early
+       either, or the logo ends up on orange, which is what the white is for.
+
+       Where the orange meets the green is a different matter: that join is
+       under the drawing at every width, so 50% is arbitrary and safe. Writing
+       it that way keeps the far end out of the arithmetic. */
     linear-gradient(
       to right,
+      var(--color-background) calc(var(--band-start) - var(--space) * 3),
+      var(--ds-colour-makespace-orange) var(--band-start),
       var(--ds-colour-makespace-orange) 50%,
       var(--ds-colour-makespace-green) 50%
     );
@@ -201,17 +232,16 @@ header {
   background-size: var(--band-width) 100%, 100% 100%;
 }
 
+/* The logo is orange and green on transparency and carries no white of its own,
+   so it needs a light ground to be itself on. That is what the white end of the
+   band above is for, and why the two are one decision: the logo was a flattened
+   white silhouette (`filter: brightness(0) invert(1)`) for exactly as long as
+   the band was orange under it. Paint the band orange again and the mark
+   vanishes into its own ground — the filter has to come back with it. */
 header img {
   display: block;
   height: var(--logo-height);
   width: auto;
-  /* The logo is orange and green on transparency, and the band under it is now
-     painted in those same two colours — so left to itself it would not merely
-     be hard to read, it would vanish into its own ground. This flattens it to a
-     white silhouette, which clears 3:1 on the orange; the mark and wordmark keep
-     their shape, and only in the masthead: the logo is still itself everywhere
-     else it is used. */
-  filter: brightness(0) invert(1);
 }
 
 /* Navigation beside the page above the breakpoint, stacked above it below —

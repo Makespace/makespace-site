@@ -3,14 +3,17 @@
 
   {{/* `params.legacyUrl` means exactly one thing: the authoritative text of
        this document is still on the official WordPress site, and this page is
-       a pointer to it. Whatever body text the page carries is a summary, not the
-       document — so the note says so, and sits above the summary rather than
-       below it. Moving a document across means pasting the text in and deleting
-       the field; there is no third state to render. */}}
+       a pointer to it. The body below is the opening of that document copied
+       across, not a document of its own — so the note says so, and sits above
+       the text rather than below it, where someone would read the extract
+       first and only then learn it was one. An extract that stops short ends
+       in an ellipsis; a short page copied whole has nothing to add. Moving a
+       document across means pasting the rest of the text in and deleting the
+       field; there is no third state to render. */}}
   {{ with .Params.legacyUrl }}
     <p class="legacy-notice">
-      This document has not been moved across yet. See the original
-      <a rel="external" href="{{ . }}">here</a>.
+      This document lives on the official site; what follows is copied from it.
+      Read the original <a rel="external" href="{{ . }}">here</a>.
     </p>
   {{ end }}
 
