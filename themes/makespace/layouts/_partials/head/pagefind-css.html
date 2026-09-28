@@ -1,0 +1,19 @@
+{{- /*
+  Pagefind's own stylesheet, for the search components. Pulled in only on the
+  search page — see head.html — because nothing else uses them.
+
+  Unlike Dropzone's, this file is not fetched at build time and cannot be: it
+  does not exist until `pagefind` has run over the rendered site, which happens
+  after Hugo has finished. So there is no `resources.GetRemote` here, no
+  fingerprint and no `integrity` — just the path it will be written to, through
+  `relURL` so it follows the site's baseURL like every other internal link.
+
+  It loads before the site's own stylesheet, as Dropzone's does, so that
+  `main.css` stays last and can override a component without out-specifying it.
+  The theming itself does not lean on that: the components are told what to look
+  like through their documented `--pf-*` custom properties, set on the wrapper
+  they sit inside rather than on `:root`, so the site's values win by being
+  declared on a nearer ancestor than Pagefind's defaults whatever the order of
+  the two files. See "Search" in main.css.
+*/ -}}
+<link rel="stylesheet" href="{{ relURL "pagefind/pagefind-component-ui.css" }}">

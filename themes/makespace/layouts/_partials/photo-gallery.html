@@ -1,0 +1,48 @@
+{{- /*
+  The grid of photos on a make, a photo post or a writeup, as a PhotoSwipe
+  album.
+
+      {{ partial "photo-gallery.html" . }}
+
+  Takes the page and reads `params.images`, so all three sections render their
+  photos the same way — they used to carry three copies of this markup, which is
+  three places to fix anything that is wrong with it.
+
+  Each tile is an anchor to a larger copy of the same photo, carrying the
+  dimensions PhotoSwipe needs to size the viewer before the image has loaded.
+  With scripting off the anchor is just a link: the photo opens in a new tab at
+  full size, which is what a reader clicking a photo wanted anyway.
+
+  Photos that are not in the bucket yet are dropped by photo.html, so the list
+  is resolved first and the grid is skipped entirely when none of them resolve —
+  otherwise a page with one unuploaded photo would render an empty grid and pay
+  for the viewer.
+*/ -}}
+{{- $page := . }}
+{{- $photos := slice }}
+{{- range .Params.images }}
+  {{- with partial "photo.html" . }}
+    {{- $photos = $photos | append . }}
+  {{- end }}
+{{- end }}
+{{- with $photos }}
+  <div class="make-photos">
+    {{- range . }}
+      {{- $thumb := .Resize "1000x" }}
+      {{- /* The viewer's copy is capped at 2000px wide, and a photo narrower
+             than that is resized to the width it already has rather than being
+             published as-is: Hugo does not upscale, so this costs one re-encode
+             and keeps originals out of public/. */}}
+      {{- $full := .Resize (printf "%dx" (cond (gt .Width 2000) 2000 .Width)) }}
+      <a class="make-photo"
+         href="{{ $full.RelPermalink }}"
+         data-pswp-width="{{ $full.Width }}"
+         data-pswp-height="{{ $full.Height }}"
+         target="_blank"
+         rel="noopener">
+        <img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ $page.Title }}" loading="lazy">
+      </a>
+    {{- end }}
+  </div>
+  {{ partialCached "photoswipe.html" $page }}
+{{- end }}

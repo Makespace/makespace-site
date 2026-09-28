@@ -1,0 +1,59 @@
+{{- /*
+  The search page.
+
+  Search is Pagefind: an index built from the rendered HTML after Hugo has
+  finished, and a set of custom elements that read it in the browser. Nothing
+  here is a Hugo resource, because none of these files exist while Hugo is
+  running — `pagefind` writes them into `public/pagefind/` afterwards, which is
+  why the paths are written out through `relURL` rather than fingerprinted with
+  `resources.Get`, and why they carry no `integrity`. See the Dockerfile for
+  where that second step happens, and CLAUDE.md for what it means locally.
+
+  The three elements are the building blocks rather than `<pagefind-searchbox>`
+  or `<pagefind-modal>`, which are a dropdown and a dialog: this is a page whose
+  whole job is searching, so the results belong in it, at a URL that can be
+  linked to and a back button that works.
+*/ -}}
+{{ define "main" }}
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+
+  {{- /* Hidden entirely without JavaScript — see head.html. A search box that
+         cannot search is worse than no search box, so the noscript below sends
+         the reader to the listings instead. */}}
+  <div class="search needs-js">
+    {{- /* Left to itself Pagefind fetches the index on the first keystroke, so
+           the first search of a visit waits for a download that could have
+           happened while the reader was reading the line above. `preload` asks
+           for it as soon as the page loads, which is only worth doing on a page
+           whose whole purpose is searching — which is the only page this is on.
+
+           Not `autofocus` on the input below, though the attribute exists and
+           looks like the thing to reach for: it cannot work here. A module
+           script is deferred, so the components run after parsing, and the input
+           they create is inserted into a document that has already dealt with
+           its autofocus candidates — the attribute lands on the element and
+           nothing happens. Wanting it would mean a line of our own JavaScript,
+           and this is a page a reader arrives at by choosing to, so a cursor
+           that moves itself is not worth it. */}}
+    <pagefind-config preload></pagefind-config>
+    <pagefind-input placeholder="Search makespace.org"></pagefind-input>
+    <pagefind-summary></pagefind-summary>
+    <pagefind-results></pagefind-results>
+  </div>
+  {{- /* The sections come from the site rather than being named here, so this
+         list cannot fall out of step with what the site actually has — and a
+         section that is renamed or added needs nothing doing to it. */}}
+  <noscript>
+    <p>Search needs JavaScript, which is switched off. The sections list everything
+      instead:
+      {{- range $i, $s := site.Sections }}
+        {{- if $i }},{{ end }}
+        <a href="{{ $s.RelPermalink }}">{{ $s.LinkTitle }}</a>
+      {{- end }}.</p>
+  </noscript>
+
+  {{- /* A module script is deferred by definition, so it does not block the
+         page even here at the end of it. */}}
+  <script type="module" src="{{ relURL "pagefind/pagefind-component-ui.js" }}"></script>
+{{ end }}

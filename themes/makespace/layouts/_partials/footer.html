@@ -1,0 +1,138 @@
+{{- /*
+  The site footer: where this page came from, the links that are useful from
+  anywhere, where Makespace is, how to reach it, the logo, and what all of it is
+  licensed under.
+
+      {{ partial "footer.html" . }}
+
+  @context {page} . The page whose provenance the first column describes.
+
+  Source order is reading order, and the grid places two of these rather than
+  taking them in turn — the logo to the top right, the licence note across the
+  foot. So the logo sits here in the markup where a reader meets it, after the
+  columns of words and before the small print, and moves only on screens wide
+  enough to have a top right corner to move it to.
+
+  The logo stands in for the wordmark that used to be here as the text
+  "Makespace." — the same identity, drawn rather than spelled. It is not a link:
+  the masthead logo already goes home, and two links to the same place on one
+  page give a screen reader's links list two identical entries.
+
+  Resources appear here as well as in the navigation, deliberately: they are the
+  links someone wants at the moment they have finished reading, and at the bottom
+  of a long page the sidebar copy is a scroll away. Both lists come from
+  `data/resources.toml`, so the two cannot drift; add a link there.
+*/ -}}
+{{- $logo := partial "logo.html" . }}
+{{- $resources := site.GetPage "section" "resources" }}
+<div class="footer-columns">
+  {{ partial "pageinfo.html" . }}
+
+  {{- /* A `nav` needs a name to be worth being a landmark, and with the heading
+         inside it `aria-labelledby` names it from the same words the reader
+         sees. Not a `details` as it is in the sidebar: a disclosure is there to
+         collapse a long list of pages, and three links are not that. */}}
+  <nav class="footer-resources" aria-labelledby="footer-resources-heading">
+    <h2 id="footer-resources-heading">
+      {{- /* Plain text unless the section actually exists: an anchor with an
+             empty href is worse than no anchor. */ -}}
+      {{- with $resources }}<a href="{{ .RelPermalink }}">Resources</a>{{ else }}Resources{{ end -}}
+    </h2>
+    <ul>
+      {{- range hugo.Data.resources.links }}
+      <li><a rel="external" href="{{ .url }}">{{ .title }}</a></li>
+      {{- end }}
+      {{- with $resources }}
+        {{- range .Pages }}
+      <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+        {{- end }}
+      {{- end }}
+    </ul>
+  </nav>
+
+  {{- /* Two columns rather than one, because they answer different questions:
+         where Makespace is, and how to reach somebody there. Run together under
+         a single heading the postal address reads as the preamble to the email
+         addresses, which is exactly backwards — almost nobody writes a letter,
+         and the address is wanted for finding the door.
+
+         Both are `address`, the element for exactly this and nothing else: the
+         contact details of the page's nearest article or of the document. Two
+         of them in one footer is fine — the element may not nest, but nothing
+         stops a document having several — and the emails and telephone have as
+         good a claim to it as the postal lines do. It is not a general-purpose
+         element for postal addresses, so it would be wrong on a page that
+         merely mentioned one. Browsers italicise it by default, which the
+         stylesheet undoes. */}}
+  {{- with hugo.Data.contact }}
+  <div class="footer-address">
+    <h2>Address</h2>
+    {{- /* The separator leads each line after the first rather than trailing
+           every line, so the block does not end on a break and leave the column
+           standing on an empty last line. */}}
+    <address>
+      {{ .name }}
+      {{- range .address }}<br>
+      {{ . }}
+      {{- end }}
+    </address>
+  </div>
+
+  <div class="footer-contact">
+    <h2>Contact</h2>
+    <address>
+      <ul>
+        {{- range .emails }}
+        {{- /* The purpose is what someone is scanning for, so it leads; the
+               address itself is the link, because a bare mailto: on the word
+               "email" tells a screen-reader user nothing about where it goes.
+
+               The purpose is its own line (see the stylesheet) rather than
+               running on before the address. An email address is one
+               unbreakable word — `management@makespace.org` is 257px — so a
+               line holding a label as well is half again as wide, and that
+               width is what the whole column costs the footer row. A span
+               rather than making the anchor a block: a block anchor's click
+               target is the full column width, and clicking a foot of empty
+               space should not open a mail client. */}}
+        <li><span class="contact-purpose">{{ .purpose }}:</span> <a href="mailto:{{ .address }}">{{ .address }}</a></li>
+        {{- end }}
+        {{- /* `safeURL` is required, not decoration: Go's html/template trusts
+               only http, https and mailto in an href, and rewrites anything else
+               to the marker #ZgotmplZ. A tel: link is silently dead without
+               this. The value is ours, from a data file, not user input. */}}
+        <li><a href="{{ .telephoneURI | safeURL }}">{{ .telephone }}</a></li>
+      </ul>
+    </address>
+  </div>
+  {{- end }}
+
+  <div class="footer-logo">
+    <img src="{{ $logo.RelPermalink }}" width="{{ math.Div $logo.Width 2 }}" height="{{ math.Div $logo.Height 2 }}" alt="Makespace" decoding="async" loading="lazy">
+  </div>
+
+  {{- /* Two licences, because a site is two things: the words and pictures
+         someone reads, and the program that serves them. Naming both here
+         rather than only linking LICENSE.md means the answer to "may I reuse
+         this?" is on the page, and the file is for the exceptions.
+
+         "Except where noted" is not throat-clearing — it is load-bearing. A
+         member's page carries its own licence in its front matter, which
+         `license.html` prints at the foot of that page, and that licence is the
+         one that governs it. So this line must read as the default rather than
+         as a claim over everything, or it contradicts the page above it.
+
+         `rel="license"` on both, which is what the attribute is for and how a
+         machine finds them; `external` because these leave the site. The third
+         link does not carry `license`: LICENSE.md is where the exceptions are
+         written down, not itself a licence. */}}
+  <div class="footer-license">
+    <p>
+      The words and pictures here are licensed
+      <a rel="license external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+      and the code <a rel="license external" href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>,
+      except where <a rel="external" href="{{ site.Params.repoURL }}/blob/main/LICENSE.md">noted otherwise</a>.
+      The Makespace name and logo are reserved.
+    </p>
+  </div>
+</div>

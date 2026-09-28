@@ -1,0 +1,69 @@
+{{- /*
+Renders the site navigation. The sections and their order are hardcoded below
+rather than driven by site.Menus.
+
+The Resources group is also in the footer, so that the members' app and the
+forms are reachable from the bottom of a long page without scrolling back up.
+Both read the same list from `data/resources.toml`; add a link there, not here.
+
+The whole lot sits inside one more disclosure, "Menu", which is what a phone
+sees: below the breakpoint the navigation stacks above the page, and open it is
+a screenful of links between the masthead and the first word of the text. It is
+closed here rather than `open` like the groups inside it, because closed is the
+state a narrow screen wants and CSS cannot change an attribute — above the
+breakpoint main.css hides the summary and forces the contents back into view
+instead. See the `.nav-menu` rules there; the reveal is the interesting half.
+
+@context {page} . The is-current-anchor page.
+
+@example: {{ partial "menu.html" . }}
+*/}}
+
+{{- $page := . }}
+
+{{- $resourcesSection := site.GetPage "section" "resources" }}
+
+  <nav>
+    <details class="nav-menu">
+      <summary>Menu</summary>
+      {{/* Search comes first, being the thing wanted most often and by anyone who
+           does not already know where what they want lives. A plain link rather
+           than a group: there is nothing under it, and the wording is the search
+           page's own title so the two cannot drift. */}}
+      {{- with site.GetPage "/search" }}
+        <a class="nav-search{{ if eq $page.RelPermalink .RelPermalink }} is-current-anchor{{ end }}" href="{{ .RelPermalink }}">{{ .Title }}</a>
+      {{- end }}
+      {{/* The sections members read and add to, in this order. */}}
+      {{- range slice "makes" "photos" "writeups" }}
+        {{- partial "nav-section.html" (dict "section" (site.GetPage "section" .) "current" $page) }}
+      {{- end }}
+      {{/* Plain text rather than a link: there is no section page behind this
+           group, and an anchor with an empty href is worse than no anchor. */}}
+      <h2>Post something</h2>
+      <ul>
+        {{ range slice "/submit" "/add-photos" "/add-writeup" }}
+          {{ with site.GetPage . }}
+            <li><a href="{{ .RelPermalink }}"{{ if eq $page.RelPermalink .RelPermalink }} class="is-current-anchor"{{ end }}>{{ .Title }}</a></li>
+          {{ end }}
+        {{ end }}
+      </ul>
+      {{/* Other sits below the sections and the forms rather than among them:
+           it is the whole of the official site kept as reference, not somewhere
+           a member reads or posts day to day. Below "Post something" it is still
+           above Resources and in plain view — this orders the sidebar by how
+           often a group is wanted, not by what kind of thing it holds. */}}
+      {{- partial "nav-section.html" (dict "section" (site.GetPage "section" "other") "current" $page) }}
+      {{/* Plain text unless the section exists. An empty href is not a link to
+           nowhere, it is a link to the current page — which reads as visited,
+           and sends anyone who follows it back where they already are. */}}
+      <h2>{{ with $resourcesSection }}<a href="{{ .RelPermalink }}">Resources</a>{{ else }}Resources{{ end }}</h2>
+      <ul>
+        {{ range hugo.Data.resources.links }}
+          <li><a rel="external" href="{{ .url }}">{{ .title }}</a></li>
+        {{ end }}
+        {{ range $resourcesSection.Pages }}
+          <li><a href="{{ .RelPermalink }}"{{ if eq $page.RelPermalink .RelPermalink }} class="is-current-anchor"{{ end }}>{{ .Title }}</a></li>
+        {{ end }}
+      </ul>
+    </details>
+  </nav>

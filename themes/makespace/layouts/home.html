@@ -1,0 +1,22 @@
+{{ define "main" }}
+  {{ .Content }}
+  {{- $makesSection := site.GetPage "section" "makes" }}
+
+  <h2>Makes ({{ $makesSection.Pages.Len }})</h2>
+  <div class="quilt">
+  {{ range $makesSection.Pages }}
+    {{- $page := . }}
+    {{- $image := false }}
+    {{- with .Params.images }}
+      {{- $image = partial "photo.html" (index . 0) }}
+    {{- end }}
+    {{- with $image }}
+      {{- $small := .Resize "300x" }}
+      <a href="{{ $page.RelPermalink }}"><img
+          src="{{ $small.RelPermalink }}"
+          width="{{ math.Div $small.Width 2}}"
+          height="{{ math.Div $small.Height 2}}"></img></a>
+    {{- end }}
+  {{ end }}
+  </div>
+{{ end }}

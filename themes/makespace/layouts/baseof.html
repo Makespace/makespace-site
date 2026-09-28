@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}" dir="{{ or site.Language.Direction `ltr` }}">
+<head>
+  {{ partial "head.html" . }}
+</head>
+<body>
+  {{- /* Three full-width bands — masthead, page, footer — each wrapping its
+         contents in a `width` element. That is what puts the logo, the text and
+         the footer on the same left edge while the colour behind them still
+         runs the whole way across. */ -}}
+  <header>
+    <div class="width">
+      {{ partial "header.html" . }}
+    </div>
+  </header>
+  <div class="width columns">
+    {{ partial "menu.html" . }}
+    {{- /* `data-pagefind-body` is what the search index is built from: with it
+           here, a page is indexed on its own words rather than on the sidebar
+           and footer it shares with every other page — which would otherwise
+           make every page a match for "Resources" and fill the excerpts with
+           navigation. It is site-wide in an unusual way: once the attribute
+           appears anywhere, a page *without* it is not indexed at all. That is
+           how a page opts out — `params.searchIgnore`, which only the search
+           page itself sets — and it is also the reason every page has to come
+           through this template to be findable. */}}
+    <main{{ if not .Params.searchIgnore }} data-pagefind-body{{ end }}>
+      {{ block "main" . }}{{ end }}
+    </main>
+  </div>
+  <footer>
+    <div class="width">
+      {{ partial "footer.html" . }}
+    </div>
+  </footer>
+</body>
+</html>

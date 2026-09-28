@@ -1,0 +1,34 @@
+{{ define "main" }}
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+
+  {{/* Its own template rather than the shared section.html because this listing
+       has something a listing of makes does not: which of these have actually
+       been moved across and which are still a link to the official site.
+
+       Thirty-odd entries in one list is a wall, so they are shown in groups.
+       The order comes from `params.groups` in this section's own _index.md —
+       an explicit list, because the order of these groups is a decision, and
+       grouping on the values themselves would sort them alphabetically and put
+       the Archive first. Within a group, `weight` orders the pages. */}}
+
+  {{ $shown := slice }}
+  {{ range .Params.groups }}
+    {{ $group := . }}
+    {{ with where $.Pages "Params.group" $group }}
+      {{ $shown = $shown | append . }}
+      <h2>{{ $group }}</h2>
+      {{ partial "other-list.html" . }}
+    {{ end }}
+  {{ end }}
+
+  {{/* Anything whose `group` is missing or misspelt. A page quietly vanishing
+       from the index because of a typo is a worse failure than a heading that
+       should not be here, and this makes the mistake visible instead. The
+       heading is "Uncategorised" rather than "Other", which is now the
+       section's own name and would read as a group rather than a fallback. */}}
+  {{ with complement $shown .Pages }}
+    <h2>Uncategorised</h2>
+    {{ partial "other-list.html" . }}
+  {{ end }}
+{{ end }}

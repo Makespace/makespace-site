@@ -1,0 +1,7 @@
+.claude/
+.hugo_build.lock
+/public/
+/assets/
+/resources/
+# `go build` names the binary after the module directory
+/makespace.org

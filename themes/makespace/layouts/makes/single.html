@@ -1,0 +1,22 @@
+{{ define "main" }}
+  <h1>{{ .Title }}</h1>
+
+  {{ $dateMachine := .Date | time.Format "2006-01-02T15:04:05-07:00" }}
+  {{ $dateHuman := .Date | time.Format ":date_long" }}
+  <ul class="byline">
+    <li><time datetime="{{ $dateMachine }}">{{ $dateHuman }}</time></li>
+    {{ range .Params.members }}
+    <li>{{ . }}</li>
+    {{ end }}
+  </ul>
+
+  {{ partial "photo-gallery.html" . }}
+
+  {{ .Content }}
+
+  {{ partial "share-button.html" . }}
+
+  {{ partial "terms.html" (dict "taxonomy" "tags" "page" .) }}
+  {{ partial "license.html" . }}
+{{ end }}
+

@@ -1,0 +1,21 @@
+{{- /*
+  PhotoSwipe's own stylesheet, fetched at build time and served from this site
+  so visitors make no request to a CDN. Pulled in only on pages that have photos
+  — see head.html — because nothing else opens an album.
+
+  The version here and the one in _partials/photoswipe.html are one decision
+  written twice; a stylesheet from a different release than the script is a
+  viewer with pieces missing.
+*/ -}}
+{{- $url := "https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css" }}
+{{- with try (resources.GetRemote $url) }}
+  {{- with .Err }}
+    {{- errorf "fetching photoswipe css from %s: %s" $url . }}
+  {{- else with .Value }}
+    {{- with . | minify | fingerprint }}
+      <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+    {{- end }}
+  {{- else }}
+    {{- errorf "no photoswipe css at %s" $url }}
+  {{- end }}
+{{- end }}

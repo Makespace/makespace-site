@@ -1,0 +1,23 @@
+{{- /*
+One group of the Other index: a term list of pages, each with the start of its
+text, marked if that text is still on the official site.
+
+The page bodies are extracts copied from the official site rather than summaries
+written for this index, so `.Summary` — Hugo's first seventy words, as HTML that
+may open with a heading — is far too much to put beside a link. `plainify` drops
+the markup and `truncate` cuts it to a line or so, which is all a listing of
+thirty-odd pages can carry without becoming a wall.
+
+@context {pages} . The pages to list, already ordered and filtered.
+
+@example: {{ partial "other-list.html" $pages }}
+*/}}
+<dl class="other-list">
+  {{- range . }}
+  <dt>
+    <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+    {{- with .Params.legacyUrl }} <span class="legacy-marker">on the official site</span>{{ end }}
+  </dt>
+  <dd>{{ .Summary | plainify | truncate 200 "…" }}</dd>
+  {{- end }}
+</dl>

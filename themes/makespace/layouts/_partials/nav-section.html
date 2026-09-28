@@ -1,0 +1,60 @@
+{{- /*
+One group of the sidebar navigation: a content section, with its pages listed
+beneath it.
+
+Its own partial because the groups are no longer in one run — Other sits below
+"Post something" while the rest sit above it — and a second copy of this
+markup would be a second place for the current-page marker to be got wrong.
+
+A group is a heading and a list, not a disclosure. Every group is short enough
+to read at a glance now that only four pages are listed, so a control that hid
+one would only ever be a click in the way; the list is indented instead, which
+says the same thing about what belongs to what and costs nothing to operate.
+
+Only the first `$limit` pages are listed, with the rest behind a "More (N)"
+link to the section itself: the sidebar is a way in, not a table of contents,
+and a section that grows should not grow the navigation with it. N is how many
+are *not* shown, so it reads as what the link offers rather than as a total
+that contradicts the four names above it.
+
+The one page always listed whatever its position is the one being read, which
+is appended when the cut would have dropped it. Otherwise the reader's own page
+is the one link missing from the group they are in, and the current-page mark
+never appears on the section it exists for.
+
+@context {dict} . `section` the section page to render, `current` the page being
+                  rendered, which is what gets the is-current-anchor mark.
+
+@example: {{ partial "nav-section.html" (dict "section" $s "current" $page) }}
+*/}}
+{{- $current := .current }}
+{{- $limit := 4 }}
+{{- /* A section with no _index.md does not exist as far as Hugo is concerned,
+       so this skips it rather than rendering a heading that links nowhere. */}}
+{{- with .section }}
+  {{- $shown := first $limit .Pages }}
+  {{- $hasCurrent := false }}
+  {{- range $shown }}
+    {{- if eq .RelPermalink $current.RelPermalink }}{{ $hasCurrent = true }}{{ end }}
+  {{- end }}
+  {{- if not $hasCurrent }}
+    {{- range .Pages }}
+      {{- if eq .RelPermalink $current.RelPermalink }}{{ $shown = $shown | append . }}{{ end }}
+    {{- end }}
+  {{- end }}
+  {{- $more := sub (len .Pages) (len $shown) }}
+    <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
+    {{- /* A section with nothing in it yet gets its heading and no list: an
+           empty <ul> is markup for a list of no things, which is not what an
+           unpopulated section is. */}}
+    {{- if $shown }}
+      <ul>
+        {{ range $shown }}
+          <li><a href="{{ .RelPermalink }}"{{ if eq $current.RelPermalink .RelPermalink }} class="is-current-anchor"{{ end }}>{{ .Title }}</a></li>
+        {{ end }}
+        {{ if gt $more 0 }}
+          <li><a class="nav-more" href="{{ .RelPermalink }}">More ({{ $more }})</a></li>
+        {{ end }}
+      </ul>
+    {{- end }}
+{{- end }}

@@ -1,0 +1,51 @@
+{{- /*
+  The Web Share button on a make, a photo post or a writeup.
+
+      {{ partial "share-button.html" . }}
+
+  Takes the page. It shares the title, the URL and — when the page has a photo
+  in the bucket — the first one, as the resized copy the page itself publishes
+  rather than the original, which is never published at all. A page whose photos
+  are all still missing shares its title and URL, which is what someone pressing
+  Share wanted anyway.
+
+  The button is `needs-js`, hidden by head.html's `<noscript>` block, because
+  `navigator.share` is the whole of what it does. The three sections carried two
+  copies of this between them before it was a partial.
+*/ -}}
+{{- $page := . }}
+<div class="share">
+  <button class="needs-js" onclick="shareContent()">Share</button>
+</div>
+
+<script>
+  async function shareContent() {
+    if (!navigator.share) {
+      return;
+    }
+    try {
+      const data = {
+        title: '{{ $page.Title }}',
+        url: window.location.href
+      };
+      {{- $name := "" }}
+      {{- $image := false }}
+      {{- with $page.Params.images }}
+        {{- $name = index . 0 }}
+        {{- $image = partial "photo.html" $name }}
+      {{- end }}
+      {{- with $image }}
+      // Share the resized copy, which is the one the page publishes; a page
+      // without a usable photo still shares its title and URL.
+      {{- $shared := .Resize "1000x" }}
+      const imageResponse = await fetch('{{ $shared.RelPermalink }}');
+      const imageBlob = await imageResponse.blob();
+      data.files = [new File([imageBlob], '{{ $name }}', { type: imageBlob.type })];
+      {{- end }}
+
+      await navigator.share(data);
+    } catch (error) {
+      console.error('Error sharing:', error);
+    }
+  }
+</script>
